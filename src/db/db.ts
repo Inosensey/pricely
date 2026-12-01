@@ -1,0 +1,72 @@
+import Dexie, { type Table } from 'dexie'
+import type { Product, ProductTemplate, SavedChannel, SettingRow, SharedExpense } from './types'
+
+/**
+ * IndexedDB, explained in one paragraph:
+ * the browser gives every website its own little database. It holds "object
+ * stores" (Dexie calls them tables) full of JavaScript objects. It is built
+ * into the browser, free, works offline, and survives closing the tab.
+ * Dexie is a friendly wrapper, because raw IndexedDB is verbose and callback-based.
+ *
+ * WHAT GOES IN `.stores()`:
+ * Only the primary key and the fields you want to SEARCH or SORT by.
+ * It is NOT a list of all fields. Objects can hold any other fields, and
+ * nested data (like `lines`) is stored as is, with no extra table needed.
+ *
+ *   'id, status, name, updatedAt'
+ *    ^^  ^^^^^^^^^^^^^^^^^^^^^^^
+ *    |   indexes: fast to query, e.g. where('status').equals('active')
+ *    primary key (first one listed)
+ *
+ * WHY cost lines live inside the product instead of their own table:
+ * a product and its lines are always read and saved together, and a
+ * document is simpler and faster for that. If we later need to search
+ * across all lines (e.g. "which products use flour?"), we can add a
+ * table in a new version.
+ *
+ * MIGRATIONS: when the shape of the stores changes, DON'T edit version(1).
+ * Add version(2) with the new stores, and Dexie upgrades existing users'
+ * data automatically. Example for later (history snapshots):
+ *
+ *   this.version(2).stores({ snapshots: 'id, productId, createdAt' })
+ */
+export class CostingDB extends Dexie {
+  products!: Table<Product, string>
+  channels!: Table<SavedChannel, string>
+  settings!: Table<SettingRow, string>
+  templates!: Table<ProductTemplate, string>
+  sharedExpenses!: Table<SharedExpense, string>
+
+  constructor(name = 'costing-manager') {
+    super(name)
+    this.version(1).stores({
+      products: 'id, status, name, updatedAt',
+      channels: 'id',
+      settings: 'key',
+    })
+    // Version 2 adds saved templates ("Save as my template"). Version 1 is left
+    // untouched, so Dexie upgrades existing users' data by itself.
+    this.version(2).stores({
+      templates: 'id, name',
+    })
+    // Version 3 adds the Shared list (supplies and monthly bills used by many products).
+    this.version(3).stores({
+      sharedExpenses: 'id, kind',
+    })
+  }
+}
+
+/** One shared database object for the whole app. */
+export const db = new CostingDB()
+
+/**
+ * Browsers may delete a site's data when the device is low on storage.
+ * Asking for "persistent" storage makes that much less likely. The browser
+ * may say no, and that's fine. Backups are still the real safety net.
+ */
+export async function requestPersistentStorage(): Promise<boolean> {
+  if (typeof navigator !== 'undefined' && navigator.storage?.persist) {
+    return navigator.storage.persist()
+  }
+  return false
+}

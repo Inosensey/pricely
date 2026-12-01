@@ -1,0 +1,85 @@
+@import "tailwindcss";
+
+/*
+ * Design tokens. Change a color HERE and the whole app follows.
+ * Tailwind turns --color-card into the classes bg-card, text-card, border-card...
+ *
+ * COLOR RULES
+ *  - accent        = things you can CLICK (filled or outlined shapes).
+ *  - profit / loss = plain TEXT only, always with a +/- or arrow. Never a button.
+ *  - Never rely on green vs red alone: some people cannot tell them apart.
+ */
+@theme {
+  --color-page: #0b1010;
+  --color-surface: #101817;
+  --color-card: #151f1e;
+  --color-elevated: #1c2927;
+  --color-line: #293735;
+
+  --color-ink: #f1f5f4;
+  --color-ink-muted: #9baaa5;
+
+  --color-accent: #63c7a8;
+  --color-accent-hover: #45ad8e;
+
+  --color-profit: #55d69a;
+  --color-warning: #e9b65e;
+  --color-loss: #ef7777;
+  --color-info: #75aeea;
+
+  /* Manrope for the interface. IBM Plex Mono for numbers that stand alone. */
+  --font-sans: "Manrope Variable", ui-sans-serif, system-ui, sans-serif;
+  --font-mono:
+    "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+
+button,
+summary,
+select,
+[role="button"],
+a[href],
+label[for],
+input[type="checkbox"],
+input[type="radio"],
+input[type="file"] {
+  cursor: pointer;
+}
+button:disabled,
+[aria-disabled="true"] {
+  cursor: not-allowed;
+}
+
+@layer base {
+  html,
+  body,
+  #root {
+    min-height: 100%;
+  }
+  body {
+    background-color: var(--color-page);
+    color: var(--color-ink);
+    font-family: var(--font-sans);
+    -webkit-font-smoothing: antialiased;
+  }
+}
+
+/* Reusable pieces, so pages stay short */
+@layer components {
+  .card {
+    @apply rounded-xl border border-line bg-card p-4;
+  }
+  .btn-primary {
+    @apply inline-flex items-center justify-center rounded-lg bg-accent px-4 py-2.5 text-sm font-semibold text-page transition-colors hover:bg-accent-hover focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  .btn-secondary {
+    @apply inline-flex items-center justify-center rounded-lg border border-accent px-4 py-2.5 text-sm font-semibold text-accent transition-colors hover:bg-elevated focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent;
+  }
+  .btn-ghost {
+    @apply inline-flex items-center justify-center rounded-lg px-3 py-2 text-sm font-medium text-ink-muted transition-colors hover:bg-elevated hover:text-ink;
+  }
+  /* A number that stands alone (price, percent, quantity) */
+  .num {
+    font-family: var(--font-mono);
+    font-variant-numeric: tabular-nums;
+  }
+}
