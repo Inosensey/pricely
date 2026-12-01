@@ -163,6 +163,36 @@ export default function PricingStep({ product, problems, onChange, onGoToStep }:
         onSelect={(channelId) => onChange({ channelId })}
       />
 
+      {/* Phones only: three small tabs with the suggested prices. Only the chosen way's full card shows below. */}
+      <p className="text-xs text-ink-muted md:hidden">{text.strategies.glanceHint}</p>
+      <div className="-mt-2 grid grid-cols-3 gap-2 md:hidden" role="group" aria-label={text.strategies.glanceLabel}>
+        {STRATEGY_TYPES.map((strategyType) => {
+          const isChosen = product.strategy.type === strategyType
+          const glancePrice = previewPrice(strategyFromParams(strategyType, strategyParams))
+          return (
+            <button
+              key={strategyType}
+              type="button"
+              aria-pressed={isChosen}
+              onClick={() => onChange({ strategy: strategyFromParams(strategyType, strategyParams) })}
+              className={`space-y-1 rounded-xl border p-2 text-left @container ${isChosen ? 'border-accent bg-elevated' : 'border-line bg-card'}`}
+            >
+              <span className="block whitespace-nowrap text-[clamp(0.6rem,11cqw,0.75rem)] text-ink-muted">
+                {text.strategies[strategyType].title}
+              </span>
+              <span className="num block whitespace-nowrap text-[clamp(0.6rem,12cqw,1rem)] font-semibold">
+                {glancePrice ? formatPeso(glancePrice.sellingPrice) : '—'}
+              </span>
+              <span
+                className={`block whitespace-nowrap text-[clamp(0.6rem,10cqw,0.6875rem)] font-medium ${isChosen ? 'text-accent' : 'text-ink-muted'}`}
+              >
+                {isChosen ? text.strategies.chosen : text.strategies.choose}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+
       <div className="grid gap-3 md:grid-cols-3">
         {STRATEGY_TYPES.map((strategyType) => {
           const card = text.strategies[strategyType]
@@ -171,7 +201,7 @@ export default function PricingStep({ product, problems, onChange, onGoToStep }:
           return (
             <div
               key={strategyType}
-              className={`space-y-3 rounded-xl border p-4 ${isChosen ? 'border-accent bg-elevated' : 'border-line bg-card'}`}
+              className={`space-y-3 rounded-xl border p-4 ${isChosen ? 'border-accent bg-elevated' : 'hidden border-line bg-card md:block'}`}
             >
               <button
                 type="button"

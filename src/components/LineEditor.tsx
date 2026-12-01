@@ -98,6 +98,14 @@ export default function LineEditor({
     return sharedItem.rule === 'perBatch' ? text.shared.billPerBatch(amount) : text.shared.billPerUnit(amount)
   })()
 
+  // Done sits at the bottom of the form, which collapses away under the finger.
+  // Glide back up to the row while it closes, so it reads as one smooth motion.
+  function closeFromBottom() {
+    onToggle()
+    const prefersReducedMotion = window.matchMedia('(prefers-reduced-motion: reduce)').matches
+    cardRef.current?.scrollIntoView({ block: 'start', behavior: prefersReducedMotion ? 'auto' : 'smooth' })
+  }
+
   function confirmAndRemove() {
     const lineLabel = line.name.trim() || text.thisLine
     if (window.confirm(text.removeConfirm(lineLabel))) onRemove()
@@ -246,9 +254,14 @@ export default function LineEditor({
                 />
               )}
 
-              <button type="button" className="btn-ghost text-loss" onClick={confirmAndRemove}>
-                {text.remove}
-              </button>
+              <div className="flex items-center justify-between gap-3">
+                <button type="button" className="btn-ghost text-loss" onClick={confirmAndRemove}>
+                  {text.remove}
+                </button>
+                <button type="button" className="btn-secondary" onClick={closeFromBottom}>
+                  {text.done}
+                </button>
+              </div>
             </div>
           </div>
         </div>
@@ -288,7 +301,7 @@ function PricedFields({
             value={calc.pricePaid}
             onValueChange={(pricePaid) => update({ pricePaid: pricePaid ?? 0 })}
           />
-          <div className="grid grid-cols-2 gap-3">
+          <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-end gap-3">
             <QuantityField
               label={text.amountBought}
               value={calc.purchaseQty}
@@ -304,7 +317,7 @@ function PricedFields({
           </div>
         </>
       )}
-      <div className="grid grid-cols-2 gap-3">
+      <div className="grid grid-cols-[minmax(0,1fr)_7.5rem] items-end gap-3">
         <QuantityField
           label={basis === 'perBatch' ? text.usedWholeBatch : text.usedEachUnit}
           value={calc.usedQty}

@@ -163,6 +163,7 @@ export const en = {
       label: 'Waste or spoilage',
       hint: 'Optional. 5 means you lose 5% to spills or trimming, so this expense is 5% higher.',
     },
+    done: 'Done',
     remove: 'Remove this expense',
     removeConfirm: (lineName: string) => `Remove ${lineName}? This can’t be undone.`,
   },
@@ -223,6 +224,8 @@ export const en = {
         field: 'Profit per unit',
       },
       chosen: '● Chosen',
+      glanceLabel: 'Suggested price for each way',
+      glanceHint: 'Tap one to choose it and see how it works.',
       choose: 'Choose',
     },
     summary: {
