@@ -119,6 +119,7 @@ export const en = {
       movesNote: (groupName: string) => `Moves to “${groupName}” when you close this.`,
     },
     shared: {
+      tag: 'Shared',
       badge: (itemName: string) => `Shared: ${itemName}`,
       supplyNote: 'The price comes from your Shared list. Say here how much of it this product uses.',
       billPerUnit: (amount: string) => `From your Shared list: ${amount} added to every unit.`,

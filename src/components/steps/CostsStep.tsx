@@ -110,12 +110,14 @@ export default function CostsStep({
             <div className="space-y-3">
               {groupLines.map((line) => {
                 const actualGroup = groupOf(line)
+                const linkedItem = line.sharedId ? sharedExpenses.find((item) => item.id === line.sharedId) : undefined
                 return (
                   <LineEditor
                     key={line.id}
                     line={line}
                     resolvedLine={resolvedLines.find((resolved) => resolved.id === line.id) ?? line}
-                    sharedItem={line.sharedId ? sharedExpenses.find((item) => item.id === line.sharedId) : undefined}
+                    sharedItem={linkedItem}
+                    sharedSummary={linkedItem ? sharedItemSummary(linkedItem, unitsPerMonth) : undefined}
                     movesToGroup={actualGroup !== group ? actualGroup : undefined}
                     yieldUnits={product.yieldUnits}
                     isOpen={openLineId === line.id}

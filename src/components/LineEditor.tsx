@@ -16,6 +16,8 @@ type LineEditorProps = {
   resolvedLine: CostLine
   /** The Shared item this line follows, if any. */
   sharedItem?: SharedExpense
+  /** The Shared item's price in words, like "₱1,000.00 for 10 kg". Shown inside the open line. */
+  sharedSummary?: string
   /** Set while the line is open and its group was just changed. It moves there when closed. */
   movesToGroup?: CostGroup
   /** Needed to show the batch cost of "each unit" lines. */
@@ -37,6 +39,7 @@ export default function LineEditor({
   line,
   resolvedLine,
   sharedItem,
+  sharedSummary,
   movesToGroup,
   yieldUnits,
   isOpen,
@@ -125,8 +128,13 @@ export default function LineEditor({
       >
         <span className="min-w-0">
           <span className="block truncate font-semibold">{line.name.trim() || text.unnamed}</span>
-          <span className="block text-xs text-ink-muted">
+          <span className="flex items-center gap-2 text-xs text-ink-muted">
             {line.basis === 'perBatch' ? text.wholeBatchShort : text.eachUnitShort}
+            {isLinked && (
+              <span className="rounded border border-line px-1.5 py-0.5 text-[11px] leading-none">
+                {text.shared.tag}
+              </span>
+            )}
           </span>
         </span>
         <span className="flex shrink-0 items-center gap-3">
@@ -167,6 +175,7 @@ export default function LineEditor({
               {isLinked && sharedItem && (
                 <div className="space-y-2 rounded-lg bg-elevated p-3">
                   <p className="text-sm font-medium">{text.shared.badge(sharedItem.name)}</p>
+                  {sharedSummary && <p className="num text-sm">{sharedSummary}</p>}
                   <p className="text-xs text-ink-muted">{linkedNote}</p>
                   <div className="flex flex-wrap gap-x-4 gap-y-1 text-sm font-medium text-accent">
                     <Link to="/shared">{text.shared.edit}</Link>
