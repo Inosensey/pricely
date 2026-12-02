@@ -53,6 +53,7 @@ export const PRESETS: Preset[] = [
       pricedLine('Sugar', 'supplies', 'perBatch', 'kg'),
       flatLine('Labor', 'labor', 'perBatch'),
       flatLine('Gas / electricity', 'electricity', 'perBatch', 'indirect'),
+      flatLine('Rent', 'rent', 'perUnit', 'indirect'),
       flatLine('Packaging', 'packaging', 'perUnit'),
     ],
   },
@@ -68,6 +69,8 @@ export const PRESETS: Preset[] = [
       flatLine('Detergent', 'supplies', 'perUnit'),
       flatLine('Fabric softener', 'supplies', 'perUnit'),
       flatLine('Labor', 'labor', 'perUnit'),
+      flatLine('Machine upkeep', 'other', 'perUnit', 'indirect'),
+      flatLine('Rent', 'rent', 'perUnit', 'indirect'),
     ],
   },
   {
@@ -79,6 +82,7 @@ export const PRESETS: Preset[] = [
     lines: [
       flatLine('Supplier price', 'purchase', 'perBatch'),
       flatLine('Shipping', 'shipping', 'perBatch'),
+      flatLine('Rent or internet', 'rent', 'perUnit', 'indirect'),
       flatLine('Other expenses', 'other', 'perBatch'),
     ],
   },

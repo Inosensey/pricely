@@ -69,12 +69,22 @@ describe('presets', () => {
   )
 
   it('laundry: a per-load cost adds up from per-unit lines', () => {
-    // water 10, electricity (₱12 per kWh x 1 kWh) 12, detergent 10, softener 10, labor 10 -> 52 per load, in pesos
+    // direct: water 10, electricity (₱12 per kWh x 1 kWh) 12, detergent 10, softener 10, labor 10 -> 52
+    // running the business: machine upkeep 10, rent 10 -> 72 per load, in pesos
     const lines = fillInAmounts(linesFromPreset(presetNamed('laundry').lines))
     const electricity = lines.find((line) => line.name === 'Electricity')!
     if (electricity.calc.kind === 'priced') electricity.calc.pricePaid = 1200
     const result = computeCost({ lines, yieldUnits: 1 })
-    expect(result.unitCost.toNumber()).toBe(1000 + 1200 + 1000 + 1000 + 1000)
+    expect(result.unitCost.toNumber()).toBe(1000 + 1200 + 1000 + 1000 + 1000 + 1000 + 1000)
+  })
+
+  it('every starter preset except blank has at least one "running the business" line to remind beginners', () => {
+    for (const preset of PRESETS.filter((candidate) => candidate.id !== 'blank')) {
+      expect(
+        preset.lines.some((line) => line.group === 'indirect'),
+        preset.id,
+      ).toBe(true)
+    }
   })
 
   it('copyLinesWithNewIds keeps the amounts but changes the ids', () => {
