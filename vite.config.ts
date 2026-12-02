@@ -18,7 +18,7 @@ export default defineConfig({
       manifest: {
         name: 'Pricely',
         short_name: 'Pricely',
-        description: 'Know what your products cost and what they should sell for.',
+        description: 'Know what your products and services cost and what they should sell for.',
         theme_color: '#0b1010',
         background_color: '#0b1010',
         display: 'standalone',

@@ -15,8 +15,8 @@ export const en = {
   appName: 'Pricely',
 
   editor: {
-    backToProducts: '← Products',
-    newProductTitle: 'New product',
+    backToProducts: '← Items',
+    newProductTitle: 'New item',
     saveStatus: {
       idle: '',
       saving: 'Saving…',
@@ -29,8 +29,8 @@ export const en = {
       notSet: 'Set how many',
       tooltip: 'Change this in Details',
     },
-    productNotFound: 'This product could not be found. It may have been removed by restoring a backup.',
-    backToList: 'Back to products',
+    productNotFound: 'This item could not be found. It may have been removed by restoring a backup.',
+    backToList: 'Back to items',
     steps: {
       details: 'Details',
       costs: 'Expenses',
@@ -52,12 +52,12 @@ export const en = {
   },
 
   details: {
-    title: 'Product details',
+    title: 'Item details',
     autosaveNote: 'Everything saves automatically as you type.',
-    name: { label: 'Product name', placeholder: 'Name your product', hint: 'Required.' },
+    name: { label: 'Item name', placeholder: 'What do you sell?', hint: 'Required.' },
     method: {
-      label: 'How do you get this product?',
-      make: 'I make it',
+      label: 'How do you get this item?',
+      make: 'I make or do it',
       buy: 'I buy it and resell it',
     },
     yield: {
@@ -88,9 +88,9 @@ export const en = {
     },
     groups: {
       direct: {
-        title: 'Goes into the product',
+        title: 'Goes into the item',
         hint: 'Supplies, packaging, labor',
-        empty: 'Nothing yet. Add what goes into every product you make or buy.',
+        empty: 'Nothing yet. Add what goes into every item you make or buy.',
       },
       indirect: {
         title: 'Running the business',
@@ -112,16 +112,16 @@ export const en = {
     name: { label: 'What is this expense?', placeholder: 'e.g. Packaging, Electricity, Rent' },
     belongsTo: {
       label: 'Belongs to',
-      direct: 'Goes into the product',
+      direct: 'Goes into the item',
       indirect: 'Running the business',
-      directHint: 'Supplies, packaging, labor: things each product uses up.',
+      directHint: 'Supplies, packaging, labor: things each item uses up.',
       indirectHint: 'Rent, electricity, delivery: things that keep the business going.',
       movesNote: (groupName: string) => `Moves to “${groupName}” when you close this.`,
     },
     shared: {
       tag: 'Shared',
       badge: (itemName: string) => `Shared: ${itemName}`,
-      supplyNote: 'The price comes from your Shared list. Say here how much of it this product uses.',
+      supplyNote: 'The price comes from your Shared list. Say here how much of it this item uses.',
       billPerUnit: (amount: string) => `From your Shared list: ${amount} added to every unit.`,
       billPerBatch: (amount: string) => `From your Shared list: ${amount} added to every batch.`,
       edit: 'Edit in Shared',
@@ -146,7 +146,7 @@ export const en = {
     purchase: {
       exampleTitle: 'Need an example?',
       example:
-        'You paid ₱1,000 for a pack of 10, and this product uses 5 of them. Enter 1,000, then 10, then 5, and the cost is ₱500. The app only works out costs. It doesn’t track how much you have left, so the same purchase can be used in as many products as you like.',
+        'You paid ₱1,000 for a pack of 10, and this item uses 5 of them. Enter 1,000, then 10, then 5, and the cost is ₱500. The app only works out costs. It doesn’t track how much you have left, so the same purchase can be used in as many items as you like.',
       pricePaid: 'Price you paid',
       amountBought: 'Amount you bought',
       boughtIn: 'Bought in',
@@ -204,7 +204,7 @@ export const en = {
         cancel: 'Cancel',
         delete: 'Delete this place',
         deleteConfirm: (placeName: string) =>
-          `Delete ${placeName}? Products using it go back to “In person”. Prices you already saved stay the same.`,
+          `Delete ${placeName}? Items using it go back to “In person”. Prices you already saved stay the same.`,
         errors: {
           nameRequired: 'Give this place a name.',
           feeRequired: 'Enter the percent they take. Type 0 if there is none.',
@@ -296,29 +296,29 @@ export const en = {
     },
     template: {
       title: 'Reuse this setup',
-      hint: 'Save your expenses and pricing as a template, so the next similar product starts filled in.',
+      hint: 'Save your expenses and pricing as a template, so the next similar item starts filled in.',
       nameLabel: 'Template name',
       save: 'Save as my template',
-      saved: (templateName: string) => `Saved “${templateName}”. Find it when you start a new product.`,
+      saved: (templateName: string) => `Saved “${templateName}”. Find it when you start a new item.`,
     },
   },
 
-  nav: { dashboard: 'Dashboard', products: 'Products', shared: 'Shared', simulator: 'Simulator', settings: 'Settings' },
+  nav: { dashboard: 'Dashboard', products: 'Items', shared: 'Shared', simulator: 'Simulator', settings: 'Settings' },
 
   dashboard: {
     title: 'Dashboard',
-    totalProducts: 'Total products',
+    totalProducts: 'Total items',
     notFinished: (count: number) => `⚠ ${count} not finished yet`,
     averageUnitCost: 'Average cost per unit',
     averageMargin: 'Average profit margin',
-    empty: 'No products yet. Add one from the Products page to see numbers here.',
+    empty: 'No items yet. Add one from the Items page to see numbers here.',
   },
 
   products: {
-    title: 'Products',
-    newProduct: '+ New product',
-    empty: 'Nothing here yet. Tap “New product” to work out your first price.',
-    untitled: 'Untitled product',
+    title: 'Items',
+    newProduct: '+ New item',
+    empty: 'Nothing here yet. Tap “New item” to work out your first price.',
+    untitled: 'Untitled item',
     edit: 'Edit',
     archive: 'Archive',
     restore: 'Restore',
@@ -327,11 +327,11 @@ export const en = {
     archivedDone: (productName: string) => `${productName} archived.`,
     undo: 'Undo',
     view: { label: 'Show', active: 'Active', archived: 'Archived' },
-    emptyArchived: 'Nothing archived. Products you archive end up here, and you can bring them back any time.',
-    archivedNote: 'Archived products are hidden everywhere else. Restore one to use it again.',
+    emptyArchived: 'Nothing archived. Items you archive end up here, and you can bring them back any time.',
+    archivedNote: 'Archived items are hidden everywhere else. Restore one to use it again.',
     incomplete: '⚠ Incomplete',
     andMore: (count: number) => ` (and ${count} more)`,
-    cannotCalculate: '⚠ These cost details can’t be calculated. Open the product to fix them.',
+    cannotCalculate: '⚠ These cost details can’t be calculated. Open the item to fix them.',
     rows: {
       costPerUnit: 'Cost per unit',
       yourPrice: 'Your price per unit',
@@ -349,8 +349,8 @@ export const en = {
   },
 
   newProduct: {
-    back: '← Products',
-    title: 'New product',
+    back: '← Items',
+    title: 'New item',
     intro: 'Pick a starting point. You can change everything afterwards.',
     kindTitle: 'Start from a kind of business',
     startsWith: (lineNames: string) => `Starts with: ${lineNames}`,
@@ -359,7 +359,7 @@ export const en = {
     use: 'Use',
     delete: 'Delete',
     deleteConfirm: (templateName: string) =>
-      `Delete the template “${templateName}”? Products already made from it are not affected.`,
+      `Delete the template “${templateName}”? Items already made from it are not affected.`,
     blankHint:
       'Your kind of business not here? Start blank, fill it in once, then tap “Save as my template” on the Pricing step to reuse it.',
   },
@@ -371,7 +371,7 @@ export const en = {
     businessPlaceholder: 'e.g. Maria’s Shop',
     backupTitle: 'Backup',
     backupIntro:
-      'Your data lives only on this device. Download a backup regularly, so clearing your browser or losing your phone doesn’t lose your products.',
+      'Your data lives only on this device. Download a backup regularly, so clearing your browser or losing your phone doesn’t lose your items.',
     lastBackup: 'Last backup:',
     never: 'never',
     today: 'today',
@@ -380,21 +380,21 @@ export const en = {
     restore: 'Restore from file',
     downloaded: 'Backup downloaded. Keep the file somewhere safe, like Google Drive.',
     restoreConfirm: 'Restoring replaces ALL current data with the backup. Continue?',
-    restored: (count: number) => `Restored ${count} product${count === 1 ? '' : 's'}.`,
+    restored: (count: number) => `Restored ${count} item${count === 1 ? '' : 's'}.`,
     invalidFile: 'That file is not valid JSON.',
   },
 
   shared: {
     title: 'Shared expenses',
     intro:
-      'Enter things you use again and again once, then add them to any product. Change one here and every product that uses it follows.',
+      'Enter things you use again and again once, then add them to any item. Change one here and every item that uses it follows.',
     unitsPerMonth: {
       label: 'About how many units do you make in a month?',
-      hint: 'All your products together. A rough number is fine. It is used to share monthly bills, like rent, across your units.',
+      hint: 'All your items together. A rough number is fine. It is used to share monthly bills, like rent, across your units.',
     },
     supplies: {
       title: 'Supplies you buy',
-      empty: 'Nothing yet. Add something you buy and use in many products, like flour.',
+      empty: 'Nothing yet. Add something you buy and use in many items, like flour.',
       add: '+ Add a supply',
       summary: (price: string, quantity: number, unit: string) => `${price} for ${quantity} ${unit}`,
     },
@@ -428,7 +428,7 @@ export const en = {
       closeLabel: 'Close',
     },
     edit: 'Edit',
-    usedIn: (count: number) => (count === 0 ? 'Not used yet' : `Used in ${count} product${count === 1 ? '' : 's'}`),
+    usedIn: (count: number) => (count === 0 ? 'Not used yet' : `Used in ${count} item${count === 1 ? '' : 's'}`),
     form: {
       addSupply: 'Add a supply',
       addBill: 'Add a bill',
@@ -454,7 +454,7 @@ export const en = {
       delete: 'Delete',
       deleteConfirm: (itemName: string, usedCount: number) =>
         usedCount > 0
-          ? `Delete ${itemName}? The ${usedCount} product${usedCount === 1 ? '' : 's'} using it keep its last value as their own expense, so their numbers don’t change. They just won’t follow the Shared list anymore.`
+          ? `Delete ${itemName}? The ${usedCount} item${usedCount === 1 ? '' : 's'} using it keep its last value as their own expense, so their numbers don’t change. They just won’t follow the Shared list anymore.`
           : `Delete ${itemName}?`,
       errors: {
         nameRequired: 'Give it a name.',
@@ -477,7 +477,7 @@ export const en = {
     needsGramsPerCup: (lineLabel: string) => `${lineLabel}: enter how many grams one cup weighs.`,
     cannotConvert: (lineLabel: string, usedUnit: string, boughtUnit: string) =>
       `${lineLabel}: “${usedUnit}” can’t be converted to “${boughtUnit}”.`,
-    needsName: 'Give this product a name.',
+    needsName: 'Give this item a name.',
     needsYield: 'Enter how many units one batch makes.',
     noLines: 'Add at least one expense.',
   },
@@ -485,24 +485,24 @@ export const en = {
   simulator: {
     title: 'What if my costs change?',
     intro:
-      'Try a change to see what happens to your price and profit. Nothing here is saved, and your products stay exactly as they are.',
-    noProducts: 'You have no products yet. Add one, then come back to test changes.',
-    noFinishedProducts: 'None of your products are finished yet. Finish one first, then you can test changes here.',
-    addProduct: '+ New product',
-    openProducts: 'Go to products',
-    pickProduct: 'Product',
+      'Try a change to see what happens to your price and profit. Nothing here is saved, and your items stay exactly as they are.',
+    noProducts: 'You have no items yet. Add one, then come back to test changes.',
+    noFinishedProducts: 'None of your items are finished yet. Finish one first, then you can test changes here.',
+    addProduct: '+ New item',
+    openProducts: 'Go to items',
+    pickProduct: 'Item',
     costsTitle: 'Which costs change?',
     costsHint:
       'Choose up or down and type how many percent. Leave a cost blank if it stays the same. “All costs” changes everything at once, on top of any single change.',
     batchNote: (units: number) =>
-      `This product makes ${units} ${units === 1 ? 'unit' : 'units'} per batch. Costs below are for the whole batch. The results are per unit.`,
+      `This item makes ${units} ${units === 1 ? 'unit' : 'units'} per batch. Costs below are for the whole batch. The results are per unit.`,
     allCosts: 'All costs',
     up: '▲ Up',
     down: '▼ Down',
     directionLabel: 'Goes up or down',
     percentLabel: 'Percent',
     targetTitle: 'What if you want a different profit?',
-    targetSaved: (savedValue: string) => `Your product uses ${savedValue} now. Change the number to test another one.`,
+    targetSaved: (savedValue: string) => `Your item uses ${savedValue} now. Change the number to test another one.`,
     resultsTitle: 'What happens',
     noChanges: 'Change a cost or the profit number above to see what happens.',
     noChange: 'No change',
@@ -515,10 +515,10 @@ export const en = {
       keepPrice: (price: string) => `Profit per unit if you keep charging ${price}`,
       keepPriceLoss: '⚠ At this cost you would lose money on every one at your current price.',
       noSavedPrice:
-        'You have not set a selling price for this product yet. Set one in the Pricing step to see what happens if you keep it.',
+        'You have not set a selling price for this item yet. Set one in the Pricing step to see what happens if you keep it.',
     },
     startOver: 'Start over',
-    cannotCalculate: 'This product’s numbers can’t be calculated. Open it in Products to fix it.',
+    cannotCalculate: 'This item’s numbers can’t be calculated. Open it in Items to fix it.',
   },
 }
 

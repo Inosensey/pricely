@@ -45,7 +45,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'food',
     label: 'Food & bakery',
-    description: 'You make products from ingredients: cakes, snacks, drinks.',
+    description: 'You make items from ingredients: cakes, snacks, drinks.',
     costingMethod: 'production',
     yieldUnits: 1,
     lines: [
@@ -73,7 +73,7 @@ export const PRESETS: Preset[] = [
   {
     id: 'reseller',
     label: 'Buy & resell',
-    description: 'You buy finished products from a supplier and sell them again.',
+    description: 'You buy finished items from a supplier and sell them again.',
     costingMethod: 'procurement',
     yieldUnits: 1,
     lines: [
