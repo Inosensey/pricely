@@ -39,3 +39,6 @@ export async function updateProduct(id: string, patch: ProductPatch): Promise<vo
 /** Archive instead of delete, so old records are never lost by accident. */
 export const archiveProduct = (id: string) => updateProduct(id, { status: 'archived' })
 export const restoreProduct = (id: string) => updateProduct(id, { status: 'active' })
+
+/** Gone for good. Only offered for archived products, behind a confirmation. */
+export const deleteProduct = (id: string) => db.products.delete(id)

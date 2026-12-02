@@ -1,7 +1,8 @@
+import { useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
-import { Link } from 'react-router'
+import { Link, useSearchParams } from 'react-router'
 import { formatPeso, formatPercent } from '../engine'
-import { archiveProduct, listChannels, listProducts } from '../db'
+import { archiveProduct, deleteProduct, listChannels, listProducts, restoreProduct, type Product } from '../db'
 import { copy } from '../copy'
 import { findChannel } from '../lib/channels'
 import { formatDecimalPeso, formatSignedPeso } from '../lib/format'
@@ -13,10 +14,29 @@ import { useSharedContext } from '../lib/useSharedContext'
 const text = copy.products
 
 export default function Products() {
-  const products = useLiveQuery(() => listProducts(), [])
+  const [searchParams, setSearchParams] = useSearchParams()
+  const showArchived = searchParams.get('view') === 'archived'
+  const [justArchived, setJustArchived] = useState<{ id: string; name: string } | null>(null)
+  const activeProducts = useLiveQuery(() => listProducts(), [])
+  const archivedProducts = useLiveQuery(() => listProducts(true), [])
   const channels = useLiveQuery(() => listChannels(), [])
   const sharedContext = useSharedContext()
-  if (!products || !channels || !sharedContext) return null
+  if (!activeProducts || !archivedProducts || !channels || !sharedContext) return null
+  const products = showArchived ? archivedProducts : activeProducts
+
+  function showView(archived: boolean) {
+    setJustArchived(null)
+    setSearchParams(archived ? { view: 'archived' } : {}, { replace: true })
+  }
+
+  async function archive(product: Product) {
+    await archiveProduct(product.id)
+    setJustArchived({ id: product.id, name: product.name.trim() || text.untitled })
+  }
+
+  async function deleteForever(product: Product) {
+    if (window.confirm(text.deleteConfirm(product.name.trim() || text.untitled))) await deleteProduct(product.id)
+  }
 
   return (
     <div className="space-y-4">
@@ -27,7 +47,47 @@ export default function Products() {
         </Link>
       </div>
 
-      {products.length === 0 && <p className="text-sm text-ink-muted">{text.empty}</p>}
+      <div role="group" aria-label={text.view.label} className="flex gap-2">
+        {([false, true] as const).map((archived) => {
+          const isActive = showArchived === archived
+          const count = archived ? archivedProducts.length : activeProducts.length
+          return (
+            <button
+              key={String(archived)}
+              type="button"
+              aria-pressed={isActive}
+              onClick={() => showView(archived)}
+              className={`rounded-lg border px-3 py-2 text-sm font-medium transition-colors ${
+                isActive ? 'border-accent bg-elevated text-accent' : 'border-line text-ink-muted hover:text-ink'
+              }`}
+            >
+              {archived ? text.view.archived : text.view.active} ({count})
+            </button>
+          )
+        })}
+      </div>
+
+      {justArchived && !showArchived && (
+        <p className="flex flex-wrap items-center gap-x-3 text-sm text-ink-muted" role="status">
+          {text.archivedDone(justArchived.name)}
+          <button
+            type="button"
+            className="font-semibold text-accent hover:text-accent-hover"
+            onClick={async () => {
+              await restoreProduct(justArchived.id)
+              setJustArchived(null)
+            }}
+          >
+            {text.undo}
+          </button>
+        </p>
+      )}
+
+      {showArchived && products.length > 0 && <p className="text-xs text-ink-muted">{text.archivedNote}</p>}
+
+      {products.length === 0 && (
+        <p className="text-sm text-ink-muted">{showArchived ? text.emptyArchived : text.empty}</p>
+      )}
 
       {products.map((product) => {
         // Worked out fresh every time, never saved (see productProblems.ts)
@@ -51,12 +111,25 @@ export default function Products() {
                 </div>
               </div>
               <div className="flex shrink-0 gap-1">
-                <Link to={`/products/${product.id}`} className="btn-secondary">
-                  {text.edit}
-                </Link>
-                <button className="btn-ghost" onClick={() => archiveProduct(product.id)}>
-                  {text.archive}
-                </button>
+                {showArchived ? (
+                  <>
+                    <button className="btn-secondary" onClick={() => restoreProduct(product.id)}>
+                      {text.restore}
+                    </button>
+                    <button className="btn-ghost text-loss" onClick={() => deleteForever(product)}>
+                      {text.deleteForever}
+                    </button>
+                  </>
+                ) : (
+                  <>
+                    <Link to={`/products/${product.id}`} className="btn-secondary">
+                      {text.edit}
+                    </Link>
+                    <button className="btn-ghost" onClick={() => archive(product)}>
+                      {text.archive}
+                    </button>
+                  </>
+                )}
               </div>
             </div>
 
