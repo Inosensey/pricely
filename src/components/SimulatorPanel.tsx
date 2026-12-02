@@ -20,9 +20,11 @@ function strategyWithValue(strategy: PricingStrategy, value: number): PricingStr
 const formatStrategyValue = (strategy: PricingStrategy): string =>
   strategy.type === 'fixedProfit' ? formatPeso(strategy.amount) : formatPercent(strategy.rate, 1)
 
-/** "+₱30.00 (23.1%)": profit with its sign, and the margin it works out to */
-const formatProfit = (price: PriceResult): string =>
-  `${formatSignedPeso(price.profitPerUnit)} (${formatPercent(price.margin, 1)})`
+/** "+₱30.00": profit with its sign */
+const formatProfit = (price: PriceResult): string => formatSignedPeso(price.profitPerUnit)
+
+/** "(23.1%)": the margin that profit works out to. Shown smaller, next to the profit. */
+const formatMargin = (price: PriceResult): string => `(${formatPercent(price.margin, 1)})`
 
 type SimulatorPanelProps = {
   product: Product
@@ -124,7 +126,9 @@ export default function SimulatorPanel({ product, channel }: SimulatorPanelProps
             <Metric
               label={text.metrics.profit}
               now={formatProfit(current.price)}
+              nowNote={formatMargin(current.price)}
               ifChanged={formatProfit(simulated.price)}
+              ifChangedNote={formatMargin(simulated.price)}
               change={simulated.price.profitPerUnit - current.price.profitPerUnit}
               tone="profit"
             />
@@ -133,7 +137,9 @@ export default function SimulatorPanel({ product, channel }: SimulatorPanelProps
                 <Metric
                   label={text.metrics.keepPrice(formatPeso(view.keepPrice.now.sellingPrice))}
                   now={formatProfit(view.keepPrice.now)}
+                  nowNote={formatMargin(view.keepPrice.now)}
                   ifChanged={formatProfit(view.keepPrice.ifChanged)}
+                  ifChangedNote={formatMargin(view.keepPrice.ifChanged)}
                   change={view.keepPrice.ifChanged.profitPerUnit - view.keepPrice.now.profitPerUnit}
                   tone="profit"
                 />
@@ -233,13 +239,16 @@ type MetricProps = {
   label: string
   now: string
   ifChanged: string
+  /** Small text after each number, like the margin next to a profit. Keeps the big number on one line. */
+  nowNote?: string
+  ifChangedNote?: string
   /** What-if minus now, in centavos */
   change: number
   /** "profit" colours the change green or red. Always with an arrow and a sign, never colour alone. */
   tone: 'neutral' | 'profit'
 }
 
-function Metric({ label, now, ifChanged, change, tone }: MetricProps) {
+function Metric({ label, now, ifChanged, nowNote, ifChangedNote, change, tone }: MetricProps) {
   const arrow = change > 0 ? '▲' : change < 0 ? '▼' : '—'
   const changeText = change === 0 ? text.noChange : `${arrow} ${formatSignedPeso(change)}`
   const changeColor = tone === 'profit' && change !== 0 ? (change > 0 ? 'text-profit' : 'text-loss') : 'text-ink-muted'
@@ -248,14 +257,20 @@ function Metric({ label, now, ifChanged, change, tone }: MetricProps) {
     <div className="space-y-1 border-t border-line pt-3 first:border-t-0 first:pt-0">
       <div className="text-xs text-ink-muted">{label}</div>
       <div className="flex flex-wrap items-baseline justify-between gap-x-4 gap-y-1">
-        <div className="num">
-          <span className="sr-only">{text.now} </span>
-          <span className="text-ink-muted">{now}</span>
-          <span className="mx-2 text-ink-muted" aria-hidden>
+        <div className="num flex flex-wrap items-baseline gap-x-2 gap-y-1">
+          <span className="whitespace-nowrap">
+            <span className="sr-only">{text.now} </span>
+            <span className="text-ink-muted">{now}</span>
+            {nowNote && <span className="ml-1 text-xs text-ink-muted">{nowNote}</span>}
+          </span>
+          <span className="text-ink-muted" aria-hidden>
             →
           </span>
-          <span className="sr-only">{text.ifChanged} </span>
-          <span className="text-lg font-semibold">{ifChanged}</span>
+          <span className="whitespace-nowrap">
+            <span className="sr-only">{text.ifChanged} </span>
+            <span className="text-lg font-semibold">{ifChanged}</span>
+            {ifChangedNote && <span className="ml-1 text-xs text-ink-muted">{ifChangedNote}</span>}
+          </span>
         </div>
         <div className={`num text-sm font-medium ${changeColor}`}>{changeText}</div>
       </div>
