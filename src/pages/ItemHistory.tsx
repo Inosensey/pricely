@@ -38,11 +38,27 @@ export default function ItemHistory() {
             <li key={entry.id} className="card space-y-2">
               <div className="flex items-center justify-between gap-3">
                 <span className="text-sm font-medium">{when(entry.at)}</span>
-                {!previous && <span className="text-xs text-ink-muted">{text.item.first}</span>}
+                <div className="flex items-center gap-3">
+                  {!previous && <span className="text-xs text-ink-muted">{text.item.first}</span>}
+                  <button
+                    className="text-xs text-loss hover:underline"
+                    onClick={() => {
+                      if (window.confirm(text.item.deleteConfirm)) void deleteItemHistoryEntry(entry.id)
+                    }}
+                  >
+                    {text.item.delete}
+                  </button>
+                </div>
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                 <span className="text-ink-muted">{text.price}</span>
-                <span className="flex items-baseline gap-2">
+                <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+                  {previous &&
+                    previous.sellingPrice !== undefined &&
+                    entry.sellingPrice !== undefined &&
+                    previous.sellingPrice !== entry.sellingPrice && (
+                      <span className="num text-ink-muted">{money(previous.sellingPrice)} →</span>
+                    )}
                   <span className="num font-semibold">
                     {entry.sellingPrice !== undefined ? money(entry.sellingPrice) : text.noPrice}
                   </span>
@@ -53,7 +69,8 @@ export default function ItemHistory() {
               </div>
               <div className="flex flex-wrap items-baseline justify-between gap-2 text-sm">
                 <span className="text-ink-muted">{text.costPerUnit}</span>
-                <span className="flex items-baseline gap-2">
+                <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+                  {previous && <span className="num text-ink-muted">{money(previous.unitCost)} →</span>}
                   <span className="num font-semibold">{money(entry.unitCost)}</span>
                   {previous && <Change from={previous.unitCost} to={entry.unitCost} kind="cost" />}
                 </span>
@@ -65,7 +82,12 @@ export default function ItemHistory() {
                     <div key={change.id} className="flex items-baseline justify-between gap-2 text-sm">
                       <span className="min-w-0 truncate">{change.name || '—'}</span>
                       {change.from !== undefined && change.to !== undefined ? (
-                        <Change from={change.from} to={change.to} kind="cost" />
+                        <span className="flex flex-wrap items-baseline justify-end gap-x-2">
+                          <span className="num text-xs text-ink-muted">
+                            {money(change.from)} → {money(change.to)}
+                          </span>
+                          <Change from={change.from} to={change.to} kind="cost" />
+                        </span>
                       ) : (
                         <span className="num whitespace-nowrap text-xs text-ink-muted">
                           {change.to !== undefined
@@ -77,16 +99,6 @@ export default function ItemHistory() {
                   ))}
                 </div>
               )}
-              <div className="text-right">
-                <button
-                  className="btn-ghost text-loss"
-                  onClick={() => {
-                    if (window.confirm(text.item.deleteConfirm)) void deleteItemHistoryEntry(entry.id)
-                  }}
-                >
-                  {text.item.delete}
-                </button>
-              </div>
             </li>
           )
         })}
