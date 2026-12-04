@@ -5,6 +5,7 @@ import type {
   Product,
   ProductTemplate,
   SavedChannel,
+  Scenario,
   SettingRow,
   SharedExpense,
   SharedHistoryEntry,
@@ -53,6 +54,7 @@ export class CostingDB extends Dexie {
   itemHistory!: Table<ItemHistoryEntry, string>
   sharedHistory!: Table<SharedHistoryEntry, string>
   snapshots!: Table<Snapshot, string>
+  scenarios!: Table<Scenario, string>
 
   constructor(name = 'costing-manager') {
     super(name)
@@ -102,6 +104,10 @@ export class CostingDB extends Dexie {
       itemHistory: 'id, productId, businessId, at',
       sharedHistory: 'id, sharedId, businessId, at',
       snapshots: 'id, businessId, createdAt',
+    })
+    // Version 6 adds saved scenarios (a "what if" from the simulator, saved to use later).
+    this.version(6).stores({
+      scenarios: 'id, productId, businessId',
     })
   }
 }

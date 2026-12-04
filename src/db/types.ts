@@ -116,6 +116,27 @@ export type SharedHistoryEntry = {
   per: string
 }
 
+/** "Up 10%" or "down 5%", as typed in the simulator. The percent stays text while it is being typed. */
+export type ScenarioChange = { direction: 'up' | 'down'; percentText: string }
+
+/**
+ * A saved "what if" for one item. It stores what the owner TYPED (like "flour up 20%"), never results,
+ * so loading it later runs it against the item's latest costs.
+ */
+export type Scenario = {
+  id: string
+  businessId: string
+  productId: string
+  name: string
+  createdAt: number
+  /** "All costs" change. */
+  allCosts: ScenarioChange
+  /** Changes for single lines, by line id. */
+  lines: Record<string, ScenarioChange>
+  /** A different profit number to try, and which pricing style it belongs to. */
+  target?: { type: 'markup' | 'margin' | 'fixedProfit'; value: number }
+}
+
 /** One item as it looked when a snapshot was taken. */
 export type SnapshotItem = {
   productId: string

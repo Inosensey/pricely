@@ -14,11 +14,12 @@ const text = copy.simulator
 
 export default function Simulator() {
   const products = useLiveQuery(() => listProducts(), [])
+  const archivedProducts = useLiveQuery(() => listProducts(true), [])
   const channels = useLiveQuery(() => listChannels(), [])
   const sharedContext = useSharedContext()
   const [pickedProductId, setPickedProductId] = useState<string>()
 
-  if (!products || !channels || !sharedContext) return null // still loading
+  if (!products || !archivedProducts || !channels || !sharedContext) return null // still loading
 
   // Unfinished products can't be calculated, so they can't be simulated either
   // Shared lines carry their current values here, so the what-if starts from today's real numbers
@@ -64,7 +65,14 @@ export default function Simulator() {
             onValueChange={setPickedProductId}
           />
           {/* key: switching product starts a fresh simulation, so old changes never carry over */}
-          <SimulatorPanel key={product.id} product={product} channel={findChannel(channels, product.channelId)} />
+          <SimulatorPanel
+            key={product.id}
+            product={product}
+            channel={findChannel(channels, product.channelId)}
+            shared={sharedContext.shared}
+            activeProducts={products}
+            archivedProducts={archivedProducts}
+          />
         </>
       )}
     </div>

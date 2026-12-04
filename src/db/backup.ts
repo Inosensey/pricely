@@ -7,6 +7,7 @@ import type {
   Product,
   ProductTemplate,
   SavedChannel,
+  Scenario,
   SharedExpense,
   SharedHistoryEntry,
   Snapshot,
@@ -16,10 +17,10 @@ import type {
  * Version 1: products, channels, settings.
  * Version 2: adds templates. Version 3: adds the Shared list.
  * Version 4: adds businesses (every item, place and shared expense belongs to one).
- * Version 5: adds price history and snapshots.
+ * Version 5: adds price history and snapshots. Version 6: adds saved scenarios.
  * Older files still restore fine: files without businesses get one business made for them.
  */
-export const BACKUP_VERSION = 5
+export const BACKUP_VERSION = 6
 
 export type BackupFile = {
   app: 'costing-manager'
@@ -36,6 +37,7 @@ export type BackupFile = {
     itemHistory: ItemHistoryEntry[]
     sharedHistory: SharedHistoryEntry[]
     snapshots: Snapshot[]
+    scenarios: Scenario[]
     /** Shared settings. Older files may also hold businessName and unitsPerMonth here. */
     settings: Partial<AppSettings> | null
   }
@@ -52,6 +54,7 @@ export async function exportBackup(): Promise<BackupFile> {
     itemHistory,
     sharedHistory,
     snapshots,
+    scenarios,
     settingsRow,
     activeBusinessId,
   ] = await Promise.all([
@@ -63,6 +66,7 @@ export async function exportBackup(): Promise<BackupFile> {
     db.itemHistory.toArray(),
     db.sharedHistory.toArray(),
     db.snapshots.toArray(),
+    db.scenarios.toArray(),
     db.settings.get('app'),
     getActiveBusinessId(),
   ])
@@ -80,6 +84,7 @@ export async function exportBackup(): Promise<BackupFile> {
       itemHistory,
       sharedHistory,
       snapshots,
+      scenarios,
       settings: settingsRow?.key === 'app' ? settingsRow.value : null,
     },
   }
@@ -113,7 +118,13 @@ export function parseBackup(raw: unknown): BackupFile {
   const rawItemHistory = backupData.itemHistory ?? []
   const rawSharedHistory = backupData.sharedHistory ?? []
   const rawSnapshots = backupData.snapshots ?? []
-  if (!Array.isArray(rawItemHistory) || !Array.isArray(rawSharedHistory) || !Array.isArray(rawSnapshots)) {
+  const rawScenarios = backupData.scenarios ?? [] // before version 6 there are none
+  if (
+    !Array.isArray(rawItemHistory) ||
+    !Array.isArray(rawSharedHistory) ||
+    !Array.isArray(rawSnapshots) ||
+    !Array.isArray(rawScenarios)
+  ) {
     throw damaged()
   }
 
@@ -150,6 +161,7 @@ export function parseBackup(raw: unknown): BackupFile {
   const itemHistory = rawItemHistory.filter((entry) => ids.has(entry.businessId))
   const sharedHistory = rawSharedHistory.filter((entry) => ids.has(entry.businessId))
   const snapshots = rawSnapshots.filter((entry) => ids.has(entry.businessId))
+  const scenarios = rawScenarios.filter((entry) => ids.has(entry.businessId))
   if (!activeBusinessId || !ids.has(activeBusinessId)) activeBusinessId = businesses[0].id
 
   return {
@@ -164,6 +176,7 @@ export function parseBackup(raw: unknown): BackupFile {
       itemHistory,
       sharedHistory,
       snapshots,
+      scenarios,
       settings,
     },
   } as BackupFile
@@ -187,6 +200,7 @@ export async function importBackup(
     db.itemHistory,
     db.sharedHistory,
     db.snapshots,
+    db.scenarios,
     db.settings,
   ]
   await db.transaction('rw', tables, async () => {
@@ -199,6 +213,7 @@ export async function importBackup(
     await db.itemHistory.bulkAdd(file.data.itemHistory)
     await db.sharedHistory.bulkAdd(file.data.sharedHistory)
     await db.snapshots.bulkAdd(file.data.snapshots)
+    await db.scenarios.bulkAdd(file.data.scenarios)
     if (file.data.settings) await db.settings.put({ key: 'app', value: file.data.settings })
     await db.settings.put({ key: 'active', value: file.data.activeBusinessId! })
   })

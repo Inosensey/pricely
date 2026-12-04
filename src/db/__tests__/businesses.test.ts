@@ -132,7 +132,7 @@ describe('backup with businesses', () => {
     await createBusiness('Laundry')
     await createProduct(item('Wash'))
     const backup = await exportBackup()
-    expect(backup.version).toBe(5)
+    expect(backup.version).toBe(6)
 
     await Promise.all([db.businesses.clear(), db.products.clear(), db.settings.clear()])
     const result = await importBackup(JSON.parse(JSON.stringify(backup)))

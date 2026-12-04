@@ -146,7 +146,7 @@ describe('deleting a business and backups', () => {
     await createSnapshot('Snap', [])
     await addItemHistoryIfChanged(business.id, record(100, 5))
     const backup = JSON.parse(JSON.stringify(await exportBackup()))
-    expect(backup.version).toBe(5)
+    expect(backup.version).toBe(6)
 
     await importBackup(backup)
     expect(await db.itemHistory.count()).toBe(1)

@@ -51,7 +51,7 @@ export type SimulationView = {
   hasChanges: boolean
 }
 
-function buildAdjustments(inputs: SimulationInputs): Adjustment[] {
+export function buildAdjustments(inputs: SimulationInputs): Adjustment[] {
   const adjustments: Adjustment[] = []
 
   const allCostsPercent = changeToPercent(inputs.allCosts)

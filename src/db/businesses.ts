@@ -93,6 +93,7 @@ export async function deleteBusiness(id: string): Promise<void> {
       db.itemHistory,
       db.sharedHistory,
       db.snapshots,
+      db.scenarios,
       db.settings,
     ],
     async () => {
@@ -105,6 +106,7 @@ export async function deleteBusiness(id: string): Promise<void> {
       await db.itemHistory.where('businessId').equals(id).delete()
       await db.sharedHistory.where('businessId').equals(id).delete()
       await db.snapshots.where('businessId').equals(id).delete()
+      await db.scenarios.where('businessId').equals(id).delete()
       await db.businesses.delete(id)
       if (wasOpen) {
         const remaining = await db.businesses.toArray()

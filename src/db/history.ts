@@ -29,7 +29,9 @@ export async function addItemHistoryIfChanged(businessId: string, record: ItemRe
     const earlier = await db.itemHistory.where('productId').equals(record.productId).sortBy('at')
     const latest = earlier[earlier.length - 1]
     if (latest && sameItemRecord(latest, record)) return false
-    await db.itemHistory.add({ ...record, id: crypto.randomUUID(), businessId, at: Date.now() })
+    // strictly after the previous entry, so two quick entries always keep their order
+    const at = Math.max(Date.now(), (latest?.at ?? 0) + 1)
+    await db.itemHistory.add({ ...record, id: crypto.randomUUID(), businessId, at })
     return true
   })
 }

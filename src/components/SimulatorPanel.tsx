@@ -1,9 +1,21 @@
 import { useState } from 'react'
+import { useLiveQuery } from 'dexie-react-hooks'
 import { formatPercent, formatPeso, type DecimalNumber, type PriceResult, type PricingStrategy } from '../engine'
 import { copy } from '../copy'
-import type { Product, SavedChannel } from '../db'
+import {
+  createScenario,
+  deleteScenario,
+  listScenarios,
+  type Product,
+  type SavedChannel,
+  type Scenario,
+  type SharedExpense,
+} from '../db'
+import { applySimulation, buildApplyPlan, type ApplyChoices } from '../lib/applySimulation'
+import { describeScenario, loadScenario, scenarioFromInputs } from '../lib/scenarios'
 import { formatDecimalPeso, formatSignedPeso } from '../lib/format'
 import { NO_CHANGE, runSimulation, type CostChange } from '../lib/runSimulation'
+import ApplyPanel from './ApplyPanel'
 import { MoneyField, PercentField } from './fields'
 
 const text = copy.simulator
@@ -29,17 +41,30 @@ const formatMargin = (price: PriceResult): string => `(${formatPercent(price.mar
 type SimulatorPanelProps = {
   product: Product
   channel: SavedChannel | undefined
+  /** For "Apply to item": the shared list and every item (to show who else a shared change affects). */
+  shared: SharedExpense[]
+  activeProducts: Product[]
+  archivedProducts: Product[]
 }
 
 /**
  * Everything typed here lives only in this component's memory.
  * It is never written to the database, so no saved product can change.
  */
-export default function SimulatorPanel({ product, channel }: SimulatorPanelProps) {
+export default function SimulatorPanel({
+  product,
+  channel,
+  shared,
+  activeProducts,
+  archivedProducts,
+}: SimulatorPanelProps) {
   const [allCosts, setAllCosts] = useState<CostChange>(NO_CHANGE)
   const [lineChanges, setLineChanges] = useState<Record<string, CostChange>>({})
   const savedTargetValue = strategyValue(product.strategy)
-  const [targetValue, setTargetValue] = useState<number | undefined>(savedTargetValue)
+  // null = not touched, so the box follows the item's saved number (which changes after "Apply")
+  const [typedTarget, setTypedTarget] = useState<number | undefined | null>(null)
+  const targetValue = typedTarget === null ? savedTargetValue : typedTarget
+  const setTargetValue = setTypedTarget
 
   // Only counts as a change when the number is different from the saved one
   const simulatedStrategy =
@@ -47,12 +72,57 @@ export default function SimulatorPanel({ product, channel }: SimulatorPanelProps
       ? strategyWithValue(product.strategy, targetValue)
       : undefined
 
-  const view = runSimulation(product, channel, { allCosts, lines: lineChanges, simulatedStrategy })
+  const inputs = { allCosts, lines: lineChanges, simulatedStrategy }
+  const view = runSimulation(product, channel, inputs)
+
+  const scenarios = useLiveQuery(() => listScenarios(product.id), [product.id])
+  const [scenarioName, setScenarioName] = useState('')
+  const [isApplyOpen, setIsApplyOpen] = useState(false)
+  const [isApplying, setIsApplying] = useState(false)
+  const [note, setNote] = useState<{ kind: 'ok' | 'error'; body: string } | null>(null)
 
   function startOver() {
     setAllCosts(NO_CHANGE)
     setLineChanges({})
-    setTargetValue(savedTargetValue)
+    setTypedTarget(null)
+    setIsApplyOpen(false)
+    setNote(null)
+  }
+
+  async function saveScenario() {
+    await createScenario(scenarioFromInputs(scenarioName, product, inputs))
+    setScenarioName('')
+    setNote({ kind: 'ok', body: text.scenarios.saved })
+  }
+
+  function loadSaved(scenario: Scenario) {
+    const loaded = loadScenario(scenario, product)
+    setAllCosts(loaded.allCosts)
+    setLineChanges(loaded.lines)
+    setTypedTarget(loaded.targetValue ?? null)
+    setIsApplyOpen(false)
+    const extras = [
+      loaded.skippedLines > 0 ? text.scenarios.skippedLines(loaded.skippedLines) : '',
+      loaded.targetSkipped ? text.scenarios.targetSkipped : '',
+    ].filter(Boolean)
+    setNote({ kind: 'ok', body: [text.scenarios.loaded(scenario.name), ...extras].join(' ') })
+  }
+
+  async function apply(plan: Parameters<typeof applySimulation>[1], choices: ApplyChoices) {
+    setIsApplying(true)
+    try {
+      await applySimulation(product.id, plan, inputs, choices)
+      // The saved numbers just changed, so the what-if starts from them again
+      setAllCosts(NO_CHANGE)
+      setLineChanges({})
+      setTypedTarget(null)
+      setIsApplyOpen(false)
+      setNote({ kind: 'ok', body: text.apply.done(product.name.trim() || copy.editor.newProductTitle) })
+    } catch {
+      setNote({ kind: 'error', body: text.apply.failed })
+    } finally {
+      setIsApplying(false)
+    }
   }
 
   if (!view) return <p className="card text-sm text-warning">{text.cannotCalculate}</p>
@@ -62,8 +132,57 @@ export default function SimulatorPanel({ product, channel }: SimulatorPanelProps
   const simulatedLineCosts = new Map(simulated.cost.lines.map((line) => [line.id, line.batchCost]))
   const strategyCard = copy.pricing.strategies[product.strategy.type]
 
+  const lineNames = new Map(product.lines.map((line) => [line.id, line.name.trim() || copy.line.unnamed]))
+  const plan = isApplyOpen
+    ? buildApplyPlan({
+        product,
+        inputs,
+        simulatedPrice: simulated.price.sellingPrice,
+        shared,
+        activeProducts,
+        archivedProducts,
+      })
+    : undefined
+
   return (
     <div className="space-y-5">
+      {scenarios && scenarios.length > 0 && (
+        <section className="card space-y-3">
+          <div>
+            <h2 className="font-semibold">{text.scenarios.title}</h2>
+            <p className="text-xs text-ink-muted">{text.scenarios.intro}</p>
+          </div>
+          <ul className="space-y-3">
+            {scenarios.map((scenario) => (
+              <li key={scenario.id} className="flex flex-wrap items-center justify-between gap-2">
+                <div className="min-w-0">
+                  <div className="truncate font-medium">{scenario.name}</div>
+                  <div className="text-xs text-ink-muted">{describeScenario(scenario, lineNames, text.scenarios)}</div>
+                </div>
+                <div className="flex items-center gap-2">
+                  <button
+                    type="button"
+                    className="btn-secondary !px-3 !py-1.5 text-sm"
+                    onClick={() => loadSaved(scenario)}
+                  >
+                    {text.scenarios.load}
+                  </button>
+                  <button
+                    type="button"
+                    className="btn-ghost text-loss"
+                    onClick={() => {
+                      if (window.confirm(text.scenarios.deleteConfirm(scenario.name))) void deleteScenario(scenario.id)
+                    }}
+                  >
+                    {text.scenarios.delete}
+                  </button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+
       <section className="card space-y-3">
         <div>
           <h2 className="font-semibold">{text.costsTitle}</h2>
@@ -153,6 +272,51 @@ export default function SimulatorPanel({ product, channel }: SimulatorPanelProps
           </>
         )}
       </section>
+
+      {view.hasChanges && (
+        <section className="card space-y-4">
+          <form
+            className="space-y-2"
+            onSubmit={(event) => {
+              event.preventDefault()
+              void saveScenario()
+            }}
+          >
+            <div className="flex gap-2">
+              <input
+                className="block min-w-0 flex-1 rounded-lg border border-line bg-elevated px-3 py-2 text-ink outline-none focus:border-accent"
+                value={scenarioName}
+                onChange={(event) => setScenarioName(event.target.value)}
+                placeholder={text.scenarios.namePlaceholder}
+                aria-label={text.scenarios.nameLabel}
+              />
+              <button type="submit" className="btn-secondary">
+                {text.scenarios.save}
+              </button>
+            </div>
+          </form>
+          {isApplyOpen && plan ? (
+            <ApplyPanel
+              itemName={product.name}
+              plan={plan}
+              busy={isApplying}
+              onApply={(choices) => void apply(plan, choices)}
+              onCancel={() => setIsApplyOpen(false)}
+            />
+          ) : (
+            <button type="button" className="btn-primary" onClick={() => setIsApplyOpen(true)}>
+              {text.apply.button}
+            </button>
+          )}
+        </section>
+      )}
+
+      {note && (
+        <p className={`text-sm ${note.kind === 'ok' ? 'text-profit' : 'text-loss'}`} role="status">
+          {note.kind === 'ok' ? '✓ ' : '✕ '}
+          {note.body}
+        </p>
+      )}
 
       <button type="button" className="btn-secondary" onClick={startOver}>
         {text.startOver}

@@ -27,6 +27,10 @@ Know what your products cost and what they should sell for. Pricely is a small c
 - **Price simulator.** Try "what if my costs go up 10%?" without touching saved data, and see the effect on price and profit.
 - **Templates and presets.** Start from Food, Laundry, Buy and resell, or blank. Save any product as your own template.
 - **Backup and restore.** Download everything as a file and restore it later.
+- **Multiple businesses.** Keep each business apart, with its own items, places you sell and shared expenses. Switch from the picker at the top.
+- **Price history.** Every item keeps a trail of its price and costs, and shared expenses log each price change. Green and red arrows show what went up or down.
+- **Scenarios and "Apply to item".** Save a "what if" (like flour up 20%) and run it later on your latest costs, then apply the new price, profit target or costs to the item. Changing a shared expense also lists every item it affects.
+- **Snapshots.** Save a named photo of your whole business, then compare it with today.
 - **Installable and offline.** Works as a PWA with a service worker, and runs fully offline.
 
 ## Screenshots
@@ -114,8 +118,6 @@ Pushing to `main` deploys on Vercel. `vercel.json` rewrites every path to `index
 
 ## Roadmap
 
-- Saved scenarios and an "apply to product" button in the simulator
-- Price history and snapshots
 - Dashboard upgrades
 - Tagalog / Taglish wording
 - "Request a preset" box
