@@ -159,7 +159,7 @@ describe('templates', () => {
       data: { products: [product], channels: [], settings: null },
     }
     const result = await importBackup(oldStyleBackup)
-    expect(result).toEqual({ products: 1, channels: 0, templates: 0, sharedExpenses: 0 })
+    expect(result).toEqual({ businesses: 1, products: 1, channels: 0, templates: 0, sharedExpenses: 0 })
     expect(await listTemplates()).toHaveLength(0)
   })
 })

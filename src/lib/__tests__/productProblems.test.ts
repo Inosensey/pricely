@@ -29,6 +29,7 @@ const pricedLine = (overrides: Partial<Extract<CostLine['calc'], { kind: 'priced
 
 const completeProduct = (overrides: Partial<Product> = {}): Product => ({
   id: 'cake',
+  businessId: 'b1',
   name: 'Chocolate Cake',
   costingMethod: 'production',
   status: 'active',

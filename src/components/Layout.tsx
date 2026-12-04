@@ -1,5 +1,6 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { copy } from '../copy'
+import BusinessSwitcher from './BusinessSwitcher'
 
 const NAV = [
   { to: '/', label: copy.nav.dashboard, end: true },
@@ -26,7 +27,8 @@ export default function Layout() {
     <div className="min-h-screen md:flex">
       {/* Sidebar on desktop */}
       <aside className="hidden w-56 shrink-0 flex-col gap-1 border-r border-line bg-surface p-4 md:flex">
-        <div className="mb-4 px-3 text-base font-bold">{copy.appName}</div>
+        <div className="mb-2 px-3 text-base font-bold">{copy.appName}</div>
+        <BusinessSwitcher className="mb-3" />
         <nav className="flex flex-col gap-1">
           {NAV.map((navItem) => (
             <NavLink
@@ -40,6 +42,13 @@ export default function Layout() {
           ))}
         </nav>
       </aside>
+
+      {/* Business picker on phones */}
+      {!isFocusMode && (
+        <div className="border-b border-line bg-surface px-4 py-2 md:hidden">
+          <BusinessSwitcher />
+        </div>
+      )}
 
       <main className={`min-w-0 flex-1 p-4 md:p-8 ${isFocusMode ? 'pb-0 md:pb-4' : 'pb-24 md:pb-8'}`}>
         <div className="mx-auto max-w-3xl">

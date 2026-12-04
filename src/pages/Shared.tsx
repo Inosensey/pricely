@@ -191,7 +191,7 @@ function SharedForm({
 
   const perUnitPreview =
     kind === 'bill' && rule === 'spread' && amount && context.unitsPerMonth
-      ? formatPeso(billAmountPerUnit({ id: '', kind: 'bill', name: '', rule, amount }, context.unitsPerMonth))
+      ? formatPeso(billAmountPerUnit({ id: '', businessId: '', kind: 'bill', name: '', rule, amount }, context.unitsPerMonth))
       : null
 
   async function save() {

@@ -11,10 +11,12 @@ import '@fontsource/ibm-plex-mono/500.css'
 
 import './index.css'
 import App from './App'
-import { requestPersistentStorage } from './db'
+import { ensureActiveBusiness, requestPersistentStorage } from './db'
 
 // Ask the browser not to clear our data when storage runs low.
 void requestPersistentStorage()
+// A brand new install has no business yet, so make the first one.
+void ensureActiveBusiness()
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

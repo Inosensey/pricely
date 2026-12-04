@@ -1,5 +1,5 @@
 import Dexie, { type Table } from 'dexie'
-import type { Product, ProductTemplate, SavedChannel, SettingRow, SharedExpense } from './types'
+import type { Business, Product, ProductTemplate, SavedChannel, SettingRow, SharedExpense } from './types'
 
 /**
  * IndexedDB, explained in one paragraph:
@@ -30,12 +30,16 @@ import type { Product, ProductTemplate, SavedChannel, SettingRow, SharedExpense 
  *
  *   this.version(2).stores({ snapshots: 'id, productId, createdAt' })
  */
+/** The name given to the first business (and to the one made for data that existed before businesses). */
+export const DEFAULT_BUSINESS_NAME = 'My business'
+
 export class CostingDB extends Dexie {
   products!: Table<Product, string>
   channels!: Table<SavedChannel, string>
   settings!: Table<SettingRow, string>
   templates!: Table<ProductTemplate, string>
   sharedExpenses!: Table<SharedExpense, string>
+  businesses!: Table<Business, string>
 
   constructor(name = 'costing-manager') {
     super(name)
@@ -53,6 +57,32 @@ export class CostingDB extends Dexie {
     this.version(3).stores({
       sharedExpenses: 'id, kind',
     })
+    // Version 4 adds multiple businesses. Items, places you sell and shared expenses get a
+    // `businessId` (and an index on it). The upgrade makes ONE business for the data that already
+    // exists and files everything under it, so nobody loses or has to redo anything.
+    this.version(4)
+      .stores({
+        businesses: 'id, name, createdAt',
+        products: 'id, status, name, updatedAt, businessId',
+        channels: 'id, businessId',
+        sharedExpenses: 'id, kind, businessId',
+      })
+      .upgrade(async (tx) => {
+        const business: Business = { id: crypto.randomUUID(), name: DEFAULT_BUSINESS_NAME, createdAt: Date.now() }
+        const row = (await tx.table('settings').get('app')) as { value?: Record<string, unknown> } | undefined
+        const old = row?.value
+        if (typeof old?.businessName === 'string' && old.businessName.trim()) business.name = old.businessName.trim()
+        if (typeof old?.unitsPerMonth === 'number') business.unitsPerMonth = old.unitsPerMonth
+        await tx.table('businesses').add(business)
+        for (const table of ['products', 'channels', 'sharedExpenses']) {
+          await tx.table(table).toCollection().modify({ businessId: business.id })
+        }
+        if (old) {
+          const { businessName: _name, unitsPerMonth: _units, ...shared } = old
+          await tx.table('settings').put({ key: 'app', value: shared })
+        }
+        await tx.table('settings').put({ key: 'active', value: business.id })
+      })
   }
 }
 

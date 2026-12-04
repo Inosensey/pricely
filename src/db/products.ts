@@ -1,10 +1,11 @@
+import { ensureActiveBusiness, getActiveBusinessId } from './businesses'
 import { db } from './db'
 import type { Product } from './types'
 
-export type NewProduct = Omit<Product, 'id' | 'createdAt' | 'updatedAt' | 'status'> & {
+export type NewProduct = Omit<Product, 'id' | 'businessId' | 'createdAt' | 'updatedAt' | 'status'> & {
   status?: Product['status']
 }
-export type ProductPatch = Partial<Omit<Product, 'id' | 'createdAt' | 'updatedAt'>>
+export type ProductPatch = Partial<Omit<Product, 'id' | 'businessId' | 'createdAt' | 'updatedAt'>>
 
 export async function createProduct(input: NewProduct): Promise<Product> {
   const now = Date.now()
@@ -12,6 +13,7 @@ export async function createProduct(input: NewProduct): Promise<Product> {
     status: 'active',
     ...input,
     id: crypto.randomUUID(),
+    businessId: (await ensureActiveBusiness()).id,
     createdAt: now,
     updatedAt: now,
   }
@@ -23,11 +25,13 @@ export async function getProduct(id: string): Promise<Product | undefined> {
   return db.products.get(id)
 }
 
-/** Active products, A to Z. Pass true to get archived ones instead. */
+/** The open business's active items, A to Z. Pass true to get archived ones instead. */
 export async function listProducts(archived = false): Promise<Product[]> {
+  const businessId = await getActiveBusinessId()
   return db.products
-    .where('status')
-    .equals(archived ? 'archived' : 'active')
+    .where('businessId')
+    .equals(businessId)
+    .filter((product) => product.status === (archived ? 'archived' : 'active'))
     .sortBy('name')
 }
 

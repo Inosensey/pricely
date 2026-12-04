@@ -13,6 +13,7 @@ const presetNamed = (id: string): Preset => {
 
 const productFromLines = (lines: CostLine[], overrides: Partial<Product> = {}): Product => ({
   id: 'p',
+  businessId: 'b1',
   name: 'Test product',
   costingMethod: 'production',
   status: 'active',

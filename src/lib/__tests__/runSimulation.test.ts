@@ -5,6 +5,7 @@ import { NO_CHANGE, changeToPercent, runSimulation, type CostChange } from '../r
 // Flour ₱80 + labor ₱20 = ₱100 per unit. Markup 30% suggests ₱130. The owner charges ₱150.
 const product: Product = {
   id: 'p1',
+  businessId: 'b1',
   name: 'Test product',
   costingMethod: 'production',
   status: 'active',
@@ -88,7 +89,7 @@ describe('runSimulation', () => {
   })
 
   it('includes the fees of the place sold at', () => {
-    const shopee: SavedChannel = { id: 's', name: 'Shopee', feeRate: 0.12, fixedFee: 0 }
+    const shopee: SavedChannel = { id: 's', businessId: 'b1', name: 'Shopee', feeRate: 0.12, fixedFee: 0 }
     const view = runSimulation(product, shopee, noChanges)
     expect(view?.result.current.price.sellingPrice).toBe(14773)
   })

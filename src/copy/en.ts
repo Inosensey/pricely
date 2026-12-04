@@ -364,11 +364,26 @@ export const en = {
       'Your kind of business not here? Start blank, fill it in once, then tap “Save as my template” on the Pricing step to reuse it.',
   },
 
+  businesses: {
+    title: 'Your businesses',
+    intro:
+      'Keep each business apart. Every business has its own items, places you sell and shared expenses. Backups include all of them.',
+    switcherLabel: 'Business',
+    addOption: '+ Add a business…',
+    askName: 'What is this business called?',
+    nameLabel: 'Business name',
+    namePlaceholder: 'e.g. Maria’s Shop',
+    open: 'Open',
+    openNow: 'Open now',
+    delete: 'Delete',
+    addTitle: 'Add a business',
+    add: 'Add business',
+    deleteConfirm: (name: string, items: number, places: number, shared: number) =>
+      `Delete “${name}”? This permanently removes its ${items} item${items === 1 ? '' : 's'}, ${places} place${places === 1 ? '' : 's'} you sell and ${shared} shared expense${shared === 1 ? '' : 's'}. Download a backup first if you are not sure.`,
+  },
+
   settings: {
     title: 'Settings',
-    businessTitle: 'Business',
-    businessName: 'Business name',
-    businessPlaceholder: 'e.g. Maria’s Shop',
     backupTitle: 'Backup',
     backupIntro:
       'Your data lives only on this device. Download a backup regularly, so clearing your browser or losing your phone doesn’t lose your items.',
@@ -380,7 +395,8 @@ export const en = {
     restore: 'Restore from file',
     downloaded: 'Backup downloaded. Keep the file somewhere safe, like Google Drive.',
     restoreConfirm: 'Restoring replaces ALL current data with the backup. Continue?',
-    restored: (count: number) => `Restored ${count} item${count === 1 ? '' : 's'}.`,
+    restored: (count: number, businesses: number) =>
+      `Restored ${count} item${count === 1 ? '' : 's'}${businesses > 1 ? ` in ${businesses} businesses` : ''}.`,
     invalidFile: 'That file is not valid JSON.',
   },
 

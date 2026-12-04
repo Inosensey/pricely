@@ -5,14 +5,15 @@ import { billAmountPerUnit, lineFromShared, resolveLine, unlinkLine, withSharedC
 
 const flour: SharedExpense = {
   id: 'flour',
+  businessId: 'b1',
   kind: 'supply',
   name: 'Flour',
   pricePaid: 50000,
   purchaseQty: 10,
   purchaseUnit: 'kg',
 }
-const rent: SharedExpense = { id: 'rent', kind: 'bill', name: 'Rent', rule: 'spread', amount: 1_000_000 }
-const permit: SharedExpense = { id: 'permit', kind: 'bill', name: 'Permit', rule: 'perBatch', amount: 30000 }
+const rent: SharedExpense = { id: 'rent', businessId: 'b1', kind: 'bill', name: 'Rent', rule: 'spread', amount: 1_000_000 }
+const permit: SharedExpense = { id: 'permit', businessId: 'b1', kind: 'bill', name: 'Permit', rule: 'perBatch', amount: 30000 }
 const context = { shared: [flour, rent, permit], unitsPerMonth: 400 }
 
 // ₱500 for 10 kg, so ₱50 per kg. This recipe uses 2 kg.
@@ -73,6 +74,7 @@ describe('resolveLine', () => {
 describe('withSharedCosts and unlinkLine', () => {
   const product: Product = {
     id: 'p',
+    businessId: 'b1',
     name: 'Cake',
     costingMethod: 'production',
     status: 'active',
