@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Link, useNavigate, useParams, useSearchParams } from 'react-router'
 import { copy } from '../copy'
 import { getProduct, updateProduct, type Product } from '../db'
@@ -8,6 +8,7 @@ import { computeCostSkippingBrokenLines } from '../lib/liveCost'
 import type { CostGroup } from '../engine'
 import type { SharedExpense } from '../db'
 import { createBlankLine } from '../lib/presets'
+import { recordItemHistory } from '../lib/history'
 import { lineFromShared, resolveLines, withSharedCosts } from '../lib/sharedCosts'
 import { useSharedContext } from '../lib/useSharedContext'
 import { getProductProblems, type WizardStep } from '../lib/productProblems'
@@ -48,6 +49,30 @@ export default function ProductEditor() {
   }, [productId])
 
   const saveStatus = useAutosave(draft, saveProduct)
+
+  // Price history: when the owner stops editing (leaves the item, or switches away from the app),
+  // log the item's price and costs if they changed. It uses the draft in memory, so it doesn't
+  // have to wait for autosave to finish writing.
+  const latestRef = useRef({ draft, sharedContext })
+  useEffect(() => {
+    latestRef.current = { draft, sharedContext }
+  })
+  useEffect(() => {
+    const record = () => {
+      const { draft: latestDraft, sharedContext: latestContext } = latestRef.current
+      if (latestDraft && latestContext) void recordItemHistory(latestDraft, latestContext)
+    }
+    const recordWhenHidden = () => {
+      if (document.visibilityState === 'hidden') record()
+    }
+    document.addEventListener('visibilitychange', recordWhenHidden)
+    window.addEventListener('pagehide', record)
+    return () => {
+      document.removeEventListener('visibilitychange', recordWhenHidden)
+      window.removeEventListener('pagehide', record)
+      record()
+    }
+  }, [])
 
   const requestedStep = searchParams.get('step')
   const currentStep: WizardStep = WIZARD_STEPS.some((step) => step.key === requestedStep)
@@ -111,13 +136,18 @@ export default function ProductEditor() {
           <Link to="/products" className="btn-ghost -ml-3">
             {text.backToProducts}
           </Link>
-          <span
-            className={`text-xs ${saveStatus === 'error' ? 'text-loss' : 'text-ink-muted'}`}
-            role="status"
-            aria-live="polite"
-          >
-            {text.saveStatus[saveStatus]}
-          </span>
+          <div className="flex items-center gap-3">
+            <Link to={`/products/${draft.id}/history`} className="btn-ghost">
+              {copy.history.openItemHistory}
+            </Link>
+            <span
+              className={`text-xs ${saveStatus === 'error' ? 'text-loss' : 'text-ink-muted'}`}
+              role="status"
+              aria-live="polite"
+            >
+              {text.saveStatus[saveStatus]}
+            </span>
+          </div>
         </div>
         <div className="flex flex-wrap items-center gap-x-3 gap-y-1">
           <h1 className="min-w-0 max-w-full truncate text-2xl font-bold">

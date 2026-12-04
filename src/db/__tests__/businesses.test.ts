@@ -35,7 +35,17 @@ const item = (name: string): NewProduct => ({
 
 beforeEach(async () => {
   await Promise.all(
-    [db.businesses, db.products, db.channels, db.settings, db.templates, db.sharedExpenses].map((t) => t.clear()),
+    [
+      db.businesses,
+      db.products,
+      db.channels,
+      db.settings,
+      db.templates,
+      db.sharedExpenses,
+      db.itemHistory,
+      db.sharedHistory,
+      db.snapshots,
+    ].map((t) => t.clear()),
   )
 })
 
@@ -122,7 +132,7 @@ describe('backup with businesses', () => {
     await createBusiness('Laundry')
     await createProduct(item('Wash'))
     const backup = await exportBackup()
-    expect(backup.version).toBe(4)
+    expect(backup.version).toBe(5)
 
     await Promise.all([db.businesses.clear(), db.products.clear(), db.settings.clear()])
     const result = await importBackup(JSON.parse(JSON.stringify(backup)))

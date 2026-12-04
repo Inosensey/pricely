@@ -78,6 +78,63 @@ export type SharedBill = {
 
 export type SharedExpense = SharedSupply | SharedBill
 
+/** What one cost line came to, per unit, when a history entry was made. Centavos, may be fractional. */
+export type LineCostRecord = { name: string; cost: number }
+
+/**
+ * One entry in an item's price history: what the item's price and costs were at that moment.
+ * Made when the owner leaves the item and something changed. Kept as a trail, never merged.
+ */
+export type ItemHistoryEntry = {
+  id: string
+  businessId: string
+  productId: string
+  at: number
+  /** The price the owner charges (if one is saved). */
+  sellingPrice?: Centavos
+  /** Cost of one unit. */
+  unitCost: number
+  /** Cost of each line per unit, by line id. Comparing two entries shows which expense moved. */
+  lines: Record<string, LineCostRecord>
+}
+
+/**
+ * One entry in a shared expense's price history. Made when a shared expense is added and
+ * every time its price is saved with a different value.
+ */
+export type SharedHistoryEntry = {
+  id: string
+  businessId: string
+  sharedId: string
+  at: number
+  /** The name at that time, so it still reads well after the expense is renamed or deleted. */
+  name: string
+  kind: 'supply' | 'bill'
+  /** Supply: price per unit bought (₱50 per kg). Bill: the amount. Centavos. */
+  price: number
+  /** What the price is "per": the unit for a supply ('kg'), or 'month' / 'batch' for a bill. */
+  per: string
+}
+
+/** One item as it looked when a snapshot was taken. */
+export type SnapshotItem = {
+  productId: string
+  name: string
+  sellingPrice?: Centavos
+  unitCost: number
+  /** Profit per unit after the fees of the place it is sold. Only when a price is saved. */
+  profit?: number
+}
+
+/** A named photo of a whole business: every finished item's price, cost and profit at that moment. */
+export type Snapshot = {
+  id: string
+  businessId: string
+  name: string
+  createdAt: number
+  items: SnapshotItem[]
+}
+
 /**
  * One business, like "Cakes by Ana" or "Laundry shop". Items, places you sell and shared expenses
  * each belong to exactly one business. Templates and backup reminders are shared by all of them.

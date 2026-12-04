@@ -83,18 +83,34 @@ export async function countBusinessData(id: string): Promise<{ items: number; pl
  * Templates are shared by all businesses, so they stay.
  */
 export async function deleteBusiness(id: string): Promise<void> {
-  await db.transaction('rw', [db.businesses, db.products, db.channels, db.sharedExpenses, db.settings], async () => {
-    if ((await db.businesses.count()) <= 1) throw new Error('You need at least one business.')
-    const row = await db.settings.get('active')
-    const wasOpen = row?.key === 'active' && row.value === id
-    await db.products.where('businessId').equals(id).delete()
-    await db.channels.where('businessId').equals(id).delete()
-    await db.sharedExpenses.where('businessId').equals(id).delete()
-    await db.businesses.delete(id)
-    if (wasOpen) {
-      const remaining = await db.businesses.toArray()
-      remaining.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
-      await db.settings.put({ key: 'active', value: remaining[0].id })
-    }
-  })
+  await db.transaction(
+    'rw',
+    [
+      db.businesses,
+      db.products,
+      db.channels,
+      db.sharedExpenses,
+      db.itemHistory,
+      db.sharedHistory,
+      db.snapshots,
+      db.settings,
+    ],
+    async () => {
+      if ((await db.businesses.count()) <= 1) throw new Error('You need at least one business.')
+      const row = await db.settings.get('active')
+      const wasOpen = row?.key === 'active' && row.value === id
+      await db.products.where('businessId').equals(id).delete()
+      await db.channels.where('businessId').equals(id).delete()
+      await db.sharedExpenses.where('businessId').equals(id).delete()
+      await db.itemHistory.where('businessId').equals(id).delete()
+      await db.sharedHistory.where('businessId').equals(id).delete()
+      await db.snapshots.where('businessId').equals(id).delete()
+      await db.businesses.delete(id)
+      if (wasOpen) {
+        const remaining = await db.businesses.toArray()
+        remaining.sort((a, b) => a.name.localeCompare(b.name, undefined, { sensitivity: 'base' }))
+        await db.settings.put({ key: 'active', value: remaining[0].id })
+      }
+    },
+  )
 }

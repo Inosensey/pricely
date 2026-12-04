@@ -45,4 +45,9 @@ export const archiveProduct = (id: string) => updateProduct(id, { status: 'archi
 export const restoreProduct = (id: string) => updateProduct(id, { status: 'active' })
 
 /** Gone for good. Only offered for archived products, behind a confirmation. */
-export const deleteProduct = (id: string) => db.products.delete(id)
+export async function deleteProduct(id: string): Promise<void> {
+  await db.transaction('rw', db.products, db.itemHistory, async () => {
+    await db.products.delete(id)
+    await db.itemHistory.where('productId').equals(id).delete()
+  })
+}

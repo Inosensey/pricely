@@ -42,9 +42,14 @@ export default function Products() {
     <div className="space-y-4">
       <div className="flex items-center justify-between gap-3">
         <h1 className="text-2xl font-bold">{text.title}</h1>
-        <Link to="/products/new" className="btn-primary">
-          {text.newProduct}
-        </Link>
+        <div className="flex items-center gap-2">
+          <Link to="/history" className="btn-secondary">
+            {copy.history.title}
+          </Link>
+          <Link to="/products/new" className="btn-primary">
+            {text.newProduct}
+          </Link>
+        </div>
       </div>
 
       <div role="group" aria-label={text.view.label} className="flex gap-2">

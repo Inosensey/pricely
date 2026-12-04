@@ -7,6 +7,7 @@ const NAV = [
   { to: '/products', label: copy.nav.products, end: false },
   { to: '/shared', label: copy.nav.shared, end: false },
   { to: '/simulator', label: copy.nav.simulator, end: false },
+  { to: '/history', label: copy.nav.history, end: false },
   { to: '/settings', label: copy.nav.settings, end: false },
 ]
 

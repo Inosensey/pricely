@@ -1,14 +1,25 @@
 import { DEFAULT_BUSINESS_NAME, db } from './db'
 import { getActiveBusinessId } from './businesses'
-import type { AppSettings, Business, Product, ProductTemplate, SavedChannel, SharedExpense } from './types'
+import type {
+  AppSettings,
+  Business,
+  ItemHistoryEntry,
+  Product,
+  ProductTemplate,
+  SavedChannel,
+  SharedExpense,
+  SharedHistoryEntry,
+  Snapshot,
+} from './types'
 
 /**
  * Version 1: products, channels, settings.
  * Version 2: adds templates. Version 3: adds the Shared list.
  * Version 4: adds businesses (every item, place and shared expense belongs to one).
+ * Version 5: adds price history and snapshots.
  * Older files still restore fine: files without businesses get one business made for them.
  */
-export const BACKUP_VERSION = 4
+export const BACKUP_VERSION = 5
 
 export type BackupFile = {
   app: 'costing-manager'
@@ -22,6 +33,9 @@ export type BackupFile = {
     channels: SavedChannel[]
     templates: ProductTemplate[]
     sharedExpenses: SharedExpense[]
+    itemHistory: ItemHistoryEntry[]
+    sharedHistory: SharedHistoryEntry[]
+    snapshots: Snapshot[]
     /** Shared settings. Older files may also hold businessName and unitsPerMonth here. */
     settings: Partial<AppSettings> | null
   }
@@ -29,12 +43,26 @@ export type BackupFile = {
 
 /** Everything, from every business, in one file. */
 export async function exportBackup(): Promise<BackupFile> {
-  const [businesses, products, channels, templates, sharedExpenses, settingsRow, activeBusinessId] = await Promise.all([
+  const [
+    businesses,
+    products,
+    channels,
+    templates,
+    sharedExpenses,
+    itemHistory,
+    sharedHistory,
+    snapshots,
+    settingsRow,
+    activeBusinessId,
+  ] = await Promise.all([
     db.businesses.toArray(),
     db.products.toArray(),
     db.channels.toArray(),
     db.templates.toArray(),
     db.sharedExpenses.toArray(),
+    db.itemHistory.toArray(),
+    db.sharedHistory.toArray(),
+    db.snapshots.toArray(),
     db.settings.get('app'),
     getActiveBusinessId(),
   ])
@@ -49,6 +77,9 @@ export async function exportBackup(): Promise<BackupFile> {
       channels,
       templates,
       sharedExpenses,
+      itemHistory,
+      sharedHistory,
+      snapshots,
       settings: settingsRow?.key === 'app' ? settingsRow.value : null,
     },
   }
@@ -78,6 +109,14 @@ export function parseBackup(raw: unknown): BackupFile {
   const sharedExpenses = backupData.sharedExpenses ?? []
   if (!Array.isArray(templates) || !Array.isArray(sharedExpenses)) throw damaged()
 
+  // Backups made before version 5 have no history or snapshots
+  const rawItemHistory = backupData.itemHistory ?? []
+  const rawSharedHistory = backupData.sharedHistory ?? []
+  const rawSnapshots = backupData.snapshots ?? []
+  if (!Array.isArray(rawItemHistory) || !Array.isArray(rawSharedHistory) || !Array.isArray(rawSnapshots)) {
+    throw damaged()
+  }
+
   // Backups made before version 4 have no businesses: make one and file everything under it
   let businesses = backupData.businesses
   let { products, channels } = backupData as { products: Product[]; channels: SavedChannel[] }
@@ -106,11 +145,27 @@ export function parseBackup(raw: unknown): BackupFile {
   const ids = new Set(businesses.map((business) => business.id))
   const everyItemHasABusiness = [...products, ...channels, ...shared].every((item) => ids.has(item.businessId))
   if (!everyItemHasABusiness) throw damaged()
+  // History and snapshots are a trail, not essential data: one that points at a missing business is dropped
+  // instead of rejecting the whole file.
+  const itemHistory = rawItemHistory.filter((entry) => ids.has(entry.businessId))
+  const sharedHistory = rawSharedHistory.filter((entry) => ids.has(entry.businessId))
+  const snapshots = rawSnapshots.filter((entry) => ids.has(entry.businessId))
   if (!activeBusinessId || !ids.has(activeBusinessId)) activeBusinessId = businesses[0].id
 
   return {
     ...candidate,
-    data: { businesses, activeBusinessId, products, channels, templates, sharedExpenses: shared, settings },
+    data: {
+      businesses,
+      activeBusinessId,
+      products,
+      channels,
+      templates,
+      sharedExpenses: shared,
+      itemHistory,
+      sharedHistory,
+      snapshots,
+      settings,
+    },
   } as BackupFile
 }
 
@@ -123,7 +178,17 @@ export async function importBackup(
   raw: unknown,
 ): Promise<{ businesses: number; products: number; channels: number; templates: number; sharedExpenses: number }> {
   const file = parseBackup(raw)
-  const tables = [db.businesses, db.products, db.channels, db.templates, db.sharedExpenses, db.settings]
+  const tables = [
+    db.businesses,
+    db.products,
+    db.channels,
+    db.templates,
+    db.sharedExpenses,
+    db.itemHistory,
+    db.sharedHistory,
+    db.snapshots,
+    db.settings,
+  ]
   await db.transaction('rw', tables, async () => {
     await Promise.all(tables.map((table) => table.clear()))
     await db.businesses.bulkAdd(file.data.businesses)
@@ -131,6 +196,9 @@ export async function importBackup(
     await db.channels.bulkAdd(file.data.channels)
     await db.templates.bulkAdd(file.data.templates)
     await db.sharedExpenses.bulkAdd(file.data.sharedExpenses)
+    await db.itemHistory.bulkAdd(file.data.itemHistory)
+    await db.sharedHistory.bulkAdd(file.data.sharedHistory)
+    await db.snapshots.bulkAdd(file.data.snapshots)
     if (file.data.settings) await db.settings.put({ key: 'app', value: file.data.settings })
     await db.settings.put({ key: 'active', value: file.data.activeBusinessId! })
   })

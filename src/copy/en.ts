@@ -303,7 +303,14 @@ export const en = {
     },
   },
 
-  nav: { dashboard: 'Dashboard', products: 'Items', shared: 'Shared', simulator: 'Simulator', settings: 'Settings' },
+  nav: {
+    dashboard: 'Dashboard',
+    products: 'Items',
+    shared: 'Shared',
+    simulator: 'Simulator',
+    history: 'History',
+    settings: 'Settings',
+  },
 
   dashboard: {
     title: 'Dashboard',
@@ -380,6 +387,65 @@ export const en = {
     add: 'Add business',
     deleteConfirm: (name: string, items: number, places: number, shared: number) =>
       `Delete “${name}”? This permanently removes its ${items} item${items === 1 ? '' : 's'}, ${places} place${places === 1 ? '' : 's'} you sell and ${shared} shared expense${shared === 1 ? '' : 's'}. Download a backup first if you are not sure.`,
+  },
+
+  history: {
+    title: 'History',
+    intro: 'See how your prices and costs changed over time.',
+    openItemHistory: 'History',
+    back: '← Back',
+    noChange: 'No change',
+    price: 'Price',
+    costPerUnit: 'Cost per unit',
+    profitPerUnit: 'Profit per unit',
+    noPrice: 'No price set',
+    item: {
+      title: 'Price history',
+      intro:
+        'A new entry is added when you leave this item and its price or costs changed. Every change gets its own entry.',
+      empty: 'Nothing yet. Fill in the costs, then leave this item and the first entry will appear here.',
+      first: 'First record',
+      expensesChanged: 'What changed',
+      added: 'Added',
+      removed: 'Removed',
+      delete: 'Delete entry',
+      deleteConfirm: 'Delete this entry? The item itself is not changed.',
+    },
+    snapshots: {
+      title: 'Snapshots',
+      intro:
+        'A snapshot saves how every finished item looks today: price, cost and profit. Take one before you change your prices, then compare it with now.',
+      nameLabel: 'Snapshot name (optional)',
+      namePlaceholder: 'e.g. Before the rice price hike',
+      save: 'Save snapshot',
+      saved: (count: number) => `Saved ${count} item${count === 1 ? '' : 's'}.`,
+      skipped: (count: number) => `${count} unfinished item${count === 1 ? ' was' : 's were'} left out.`,
+      nothingToSave: 'Finish at least one item first. Snapshots only include items with all their costs filled in.',
+      empty: 'No snapshots yet.',
+      itemCount: (count: number) => `${count} item${count === 1 ? '' : 's'}`,
+      compare: 'Compare with now',
+      delete: 'Delete',
+      deleteConfirm: (name: string) => `Delete the snapshot “${name}”?`,
+    },
+    expenses: {
+      title: 'Expense price changes',
+      intro:
+        'When you save a new price on a shared expense, it shows up here. This is where you can spot what got more expensive.',
+      empty: 'Nothing yet. Add a shared expense, and change its price when it goes up or down.',
+      started: 'Added at',
+      per: (price: string, per: string) => `${price} per ${per}`,
+    },
+    compare: {
+      title: 'Compare with now',
+      then: 'Then',
+      now: 'Now',
+      costUp: (count: number) => `${count} item${count === 1 ? '' : 's'} cost more`,
+      costDown: (count: number) => `${count} item${count === 1 ? '' : 's'} cost less`,
+      costSame: 'No cost changes',
+      newItems: 'New since this snapshot',
+      goneItems: 'No longer counted (archived, deleted or unfinished)',
+      legend: 'Green is good for you, red is bad. Higher costs are red, higher prices and profit are green.',
+    },
   },
 
   settings: {

@@ -1,5 +1,15 @@
 import Dexie, { type Table } from 'dexie'
-import type { Business, Product, ProductTemplate, SavedChannel, SettingRow, SharedExpense } from './types'
+import type {
+  Business,
+  ItemHistoryEntry,
+  Product,
+  ProductTemplate,
+  SavedChannel,
+  SettingRow,
+  SharedExpense,
+  SharedHistoryEntry,
+  Snapshot,
+} from './types'
 
 /**
  * IndexedDB, explained in one paragraph:
@@ -40,6 +50,9 @@ export class CostingDB extends Dexie {
   templates!: Table<ProductTemplate, string>
   sharedExpenses!: Table<SharedExpense, string>
   businesses!: Table<Business, string>
+  itemHistory!: Table<ItemHistoryEntry, string>
+  sharedHistory!: Table<SharedHistoryEntry, string>
+  snapshots!: Table<Snapshot, string>
 
   constructor(name = 'costing-manager') {
     super(name)
@@ -83,6 +96,13 @@ export class CostingDB extends Dexie {
         }
         await tx.table('settings').put({ key: 'active', value: business.id })
       })
+    // Version 5 adds price history (per item and per shared expense) and snapshots.
+    // These are brand new tables, so there is nothing to convert.
+    this.version(5).stores({
+      itemHistory: 'id, productId, businessId, at',
+      sharedHistory: 'id, sharedId, businessId, at',
+      snapshots: 'id, businessId, createdAt',
+    })
   }
 }
 

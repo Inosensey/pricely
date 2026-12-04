@@ -1,4 +1,5 @@
 import { useLiveQuery } from 'dexie-react-hooks'
+import { Link } from 'react-router'
 import { formatPeso, formatPercent } from '../engine'
 import { copy } from '../copy'
 import { listChannels, listProducts } from '../db'
@@ -61,6 +62,10 @@ export default function Dashboard() {
       </div>
 
       {products.length === 0 && <p className="text-sm text-ink-muted">{text.empty}</p>}
+
+      <Link to="/history" className="card block text-accent hover:border-accent">
+        {copy.history.title} →<span className="mt-1 block text-sm text-ink-muted">{copy.history.intro}</span>
+      </Link>
     </div>
   )
 }
