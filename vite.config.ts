@@ -9,7 +9,9 @@ export default defineConfig({
     react(),
     tailwindcss(),
     VitePWA({
-      registerType: 'autoUpdate',
+      // 'prompt': a new version waits until the person taps "Reload" (see UpdatePrompt),
+      // so an update never reloads the app in the middle of typing.
+      registerType: 'prompt',
       workbox: {
         // Workbox only caches js/css/html by default. Fonts must be listed
         // or they will not load when the app is offline.

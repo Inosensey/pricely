@@ -1,5 +1,6 @@
 import { useRef, useState } from 'react'
 import { useLiveQuery } from 'dexie-react-hooks'
+import { changelog, CURRENT_VERSION } from '../changelog'
 import {
   countBusinessData,
   createBusiness,
@@ -162,6 +163,29 @@ export default function Settings() {
             {message.body}
           </p>
         )}
+      </section>
+
+      <section className="card space-y-4">
+        <h2 className="font-semibold">{copy.whatsNew.settingsTitle}</h2>
+        {changelog.map((release) => (
+          <div key={release.version} className="space-y-2">
+            <div className="text-sm font-medium">
+              v{release.version}
+              <span className="text-ink-muted">
+                {' · '}
+                {new Date(`${release.date}T00:00:00`).toLocaleDateString(undefined, { dateStyle: 'medium' })}
+              </span>
+            </div>
+            <ul className="space-y-2">
+              {release.items.map((item) => (
+                <li key={item.title} className="text-sm">
+                  <span className="font-medium">{item.title}.</span> <span className="text-ink-muted">{item.text}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        ))}
+        <p className="border-t border-line pt-3 text-xs text-ink-muted">{copy.whatsNew.version(CURRENT_VERSION)}</p>
       </section>
     </div>
   )

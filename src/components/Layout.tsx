@@ -1,12 +1,15 @@
 import { NavLink, Outlet, useLocation } from 'react-router'
 import { copy } from '../copy'
 import BusinessSwitcher from './BusinessSwitcher'
+import UpdatePrompt from './UpdatePrompt'
+import WhatsNew from './WhatsNew'
 
 const NAV = [
   { to: '/', label: copy.nav.dashboard, end: true },
   { to: '/products', label: copy.nav.products, end: false },
   { to: '/shared', label: copy.nav.shared, end: false },
   { to: '/simulator', label: copy.nav.simulator, end: false },
+  { to: '/history', label: copy.nav.history, end: false },
   { to: '/settings', label: copy.nav.settings, end: false },
 ]
 
@@ -71,6 +74,10 @@ export default function Layout() {
           ))}
         </nav>
       )}
+
+      {/* Shows once after an update; waits while an item is being edited */}
+      <WhatsNew blocked={isFocusMode} />
+      <UpdatePrompt />
     </div>
   )
 }

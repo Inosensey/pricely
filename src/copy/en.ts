@@ -427,6 +427,23 @@ export const en = {
       `Delete “${name}”? This permanently removes its ${items} item${items === 1 ? '' : 's'}, ${places} place${places === 1 ? '' : 's'} you sell and ${shared} shared expense${shared === 1 ? '' : 's'}. Download a backup first if you are not sure.`,
   },
 
+  update: {
+    ready: 'A new version is ready.',
+    reload: 'Reload',
+    later: 'Later',
+  },
+
+  whatsNew: {
+    title: (version: string) => `What’s new in ${version}`,
+    intro: 'Here is what changed since you last opened Pricely.',
+    tryIt: 'Try it →',
+    gotIt: 'Got it',
+    close: 'Close',
+    findLater: 'You can read this again any time in Settings, under “What’s new”.',
+    settingsTitle: 'What’s new',
+    version: (version: string) => `Pricely v${version}`,
+  },
+
   history: {
     title: 'History',
     intro: 'See how your prices and costs changed over time.',
