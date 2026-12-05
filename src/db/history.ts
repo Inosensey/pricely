@@ -1,12 +1,6 @@
 import { getActiveBusinessId } from './businesses'
 import { db } from './db'
-import type {
-  ItemHistoryEntry,
-  SharedExpense,
-  SharedHistoryEntry,
-  Snapshot,
-  SnapshotItem,
-} from './types'
+import type { ItemHistoryEntry, SharedExpense, SharedHistoryEntry, Snapshot, SnapshotItem } from './types'
 
 /* ---------- item history ---------- */
 
@@ -42,6 +36,15 @@ export async function listItemHistory(productId: string): Promise<ItemHistoryEnt
   return entries.reverse()
 }
 
+/** Every item history entry of the open business, newest first. Used for "latest changes". */
+export async function listBusinessItemHistory(): Promise<ItemHistoryEntry[]> {
+  const entries = await db.itemHistory
+    .where('businessId')
+    .equals(await getActiveBusinessId())
+    .sortBy('at')
+  return entries.reverse()
+}
+
 export const deleteItemHistoryEntry = (id: string) => db.itemHistory.delete(id)
 
 /* ---------- shared expense history ---------- */
@@ -57,7 +60,10 @@ export function sharedPriceOf(expense: SharedExpense): { price: number; per: str
 
 /** The open business's expense price changes, newest first. */
 export async function listSharedHistory(): Promise<SharedHistoryEntry[]> {
-  const entries = await db.sharedHistory.where('businessId').equals(await getActiveBusinessId()).sortBy('at')
+  const entries = await db.sharedHistory
+    .where('businessId')
+    .equals(await getActiveBusinessId())
+    .sortBy('at')
   return entries.reverse()
 }
 
@@ -78,7 +84,10 @@ export async function createSnapshot(name: string, items: SnapshotItem[]): Promi
 
 /** The open business's snapshots, newest first. */
 export async function listSnapshots(): Promise<Snapshot[]> {
-  const all = await db.snapshots.where('businessId').equals(await getActiveBusinessId()).sortBy('createdAt')
+  const all = await db.snapshots
+    .where('businessId')
+    .equals(await getActiveBusinessId())
+    .sortBy('createdAt')
   return all.reverse()
 }
 
